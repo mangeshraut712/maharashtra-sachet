@@ -1,4 +1,4 @@
-import { alertContent, matchingAlerts } from '../ui-model.js'
+import { alertContent, clipAlertText, matchingAlerts } from '../ui-model.js'
 
 // Static station directory, checked against Pune Metro's project profile.
 // This is district-alias mapping only: no station boundaries or train feed.
@@ -34,13 +34,13 @@ export function metroAlerts(alerts, stationId, now = Date.now()) {
 export function metroExplainHref(alert, { demo = false } = {}) {
   const content = alertContent(alert, 'en')
   const sample = demo || alert.demo === true
-  const text = [
+  const text = clipAlertText([
     sample ? '[DEMO / SAMPLE DATA — NOT A LIVE GOVERNMENT ALERT]' : '',
     content.headline,
     `District: ${(alert.districts || []).map(d => d.en || d.id).join(', ')}`,
     content.description,
     content.instruction,
     'Metro mapping: Pune district alias only. This does not establish an impact at any station or on train service.',
-  ].filter(Boolean).join('\n').slice(0, 6000)
+  ])
   return `/explain${sample ? '?demo=1' : ''}#${new URLSearchParams({ alert: text, run: '1' })}`
 }
