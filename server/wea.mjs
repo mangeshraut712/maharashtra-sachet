@@ -118,7 +118,7 @@ export function situationKind(alert) {
     ['agriculture', /agriculture|crop|pest advisory|शेती|पीक/],
     ['tsunami', /tsunami|सुनामी/],
     ['cyclone', /cyclone|storm surge|चक्रीवादळ/],
-    ['flood', /flood|inundat|\bdam\b|lake release|पूर|पाणी सोड/],
+    ['flood', /flood|inundat|\bdam\b|lake release|पूर(?!्)|पाणी सोड/u],
     ['landslide', /landslide|landslip|दरडी/],
     ['earthquake', /earthquake|भूकंप/],
     ['lightning', /lightning|thunderstorm|विज/],
@@ -130,7 +130,7 @@ export function situationKind(alert) {
     ['child', /missing|abduct|child|बाल/],
     ['air', /aqi|pollution|smog|air quality/],
     ['civil', /security|civil defence|law and order|curfew/],
-    ['rain', /\brain(?:s|fall|y)?\b|पाऊस/],
+    ['rain', /\brain|पाऊस/],
   ]
   for (const [id, re] of rules) {
     if (re.test(blob)) return id
