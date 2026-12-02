@@ -97,4 +97,5 @@ test('USGS query window is derived from the supplied clock, not the wall clock',
 
 test('the abort reason fetchText uses for a timeout is reported as a timeout', () => {
   assert.equal(situationalFailure(new Error('Upstream timeout')), 'timeout')
+  assert.equal(situationalFailure(new Error('Upstream request aborted')), 'timeout')
 })
