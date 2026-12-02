@@ -17,6 +17,8 @@ export function situationalFailure(error, secrets = []) {
   if (name === 'TimeoutError' || name === 'AbortError') return 'timeout'
   if (name === 'SyntaxError') return 'invalid_response'
   let message = typeof error?.message === 'string' ? error.message : ''
+  // fetchText aborts with new Error('Upstream timeout'), so its name is plain 'Error'
+  if (message === 'Upstream timeout') return 'timeout'
   for (const secret of secrets) {
     if (typeof secret === 'string' && secret.length >= 4) {
       message = message.split(secret).join('')
