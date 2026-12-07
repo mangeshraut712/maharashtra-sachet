@@ -17,6 +17,9 @@ export function situationalFailure(error, secrets = []) {
   if (name === 'TimeoutError' || name === 'AbortError') return 'timeout'
   if (name === 'SyntaxError') return 'invalid_response'
   let message = typeof error?.message === 'string' ? error.message : ''
+  // fetchText aborts with new Error('Upstream timeout') (or 'Upstream request aborted' when there is
+  // no reason), so the name is plain 'Error'; service.mjs treats both messages as timeouts too
+  if (message === 'Upstream timeout' || message === 'Upstream request aborted') return 'timeout'
   for (const secret of secrets) {
     if (typeof secret === 'string' && secret.length >= 4) {
       message = message.split(secret).join('')
