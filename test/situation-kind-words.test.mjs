@@ -25,3 +25,18 @@ test('situationKind does not read पूर inside पूर्व or संप�
   assert.equal(situationKind({ headlineEn: 'संपूर्ण पूर्व विदर्भात सूचना' }), 'other')
   assert.equal(situationKind({ headlineEn: 'नदीला पूर आला आहे' }), 'flood')
 })
+
+for (const word of ['Rainbow', 'Raincheck']) {
+  test(`situationKind does not classify ${word} as rain`, () => {
+    assert.equal(situationKind({ event: `${word} festival postponed` }), 'other')
+  })
+}
+
+for (const word of [
+  'rain', 'rains', 'rained', 'rainfall', 'rainfalls',
+  'rainy', 'raining', 'rainstorm', 'rainstorms',
+]) {
+  test(`situationKind still classifies the ordinary rain form ${word}`, () => {
+    assert.equal(situationKind({ event: `${word} near Pune` }), 'rain')
+  })
+}

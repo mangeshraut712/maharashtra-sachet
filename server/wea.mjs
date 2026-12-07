@@ -130,7 +130,7 @@ export function situationKind(alert) {
     ['child', /missing|abduct|child|बाल/],
     ['air', /aqi|pollution|smog|air quality/],
     ['civil', /security|civil defence|law and order|curfew/],
-    ['rain', /\brain|पाऊस/],
+    ['rain', /\brain(?:s|ed|ing|y|falls?|storms?)?\b|पाऊस/],
   ]
   for (const [id, re] of rules) {
     if (re.test(blob)) return id
