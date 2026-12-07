@@ -128,6 +128,21 @@ export function alertContent(alert, preferred = 'en') {
   }
 }
 
+// Joins alert sections for the explainer (server cap: 6000 chars). When over
+// budget, the longest section is shortened so a trailing instruction, district
+// list or caveat is never cut off.
+export function clipAlertText(lines, max = 6000) {
+  const parts = lines.filter(Boolean)
+  for (let guard = 0; guard < parts.length + 1; guard++) {
+    const excess = parts.join('\n').length - max
+    if (excess <= 0) break
+    let i = 0
+    parts.forEach((p, n) => { if (p.length > parts[i].length) i = n })
+    parts[i] = `${parts[i].slice(0, Math.max(0, parts[i].length - excess - 1))}…`
+  }
+  return parts.join('\n')
+}
+
 export function snapshotFresh(generatedAt, now = Date.now()) {
   const timestamp = Date.parse(generatedAt)
   return (
