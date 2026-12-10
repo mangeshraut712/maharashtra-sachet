@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { assertAllowedUrl } from '../server/http.mjs'
-import { fetchMaharashtraQuakes, fetchMaharashtraFires, resetSituationalCache, buildSituationalSnapshot, situationalFailure } from '../server/situational.mjs'
+import { fetchFiresInBbox, fetchMaharashtraQuakes, fetchMaharashtraFires, resetSituationalCache, buildSituationalSnapshot, situationalFailure } from '../server/situational.mjs'
 
 function isUsgsEarthquakeQuery(value) {
   const url = assertAllowedUrl(String(value))
@@ -93,4 +93,60 @@ test('USGS query window is derived from the supplied clock, not the wall clock',
   })
   assert.equal(query.get('starttime'), '2026-01-08')
   assert.equal(query.get('endtime'), '2026-01-15')
+})
+
+test('FIRMS CSV rows are clipped to the bbox and keep brightness', async () => {
+  const csv = [
+    'country_id,latitude,longitude,bright_ti4,instrument',
+    'IND,18.5,73.8,320.1,VIIRS',
+    'IND,10.0,70.0,310.0,VIIRS',
+  ].join('\n')
+  let requested
+  const result = await fetchFiresInBbox({
+    mapKey: 'test-key',
+    bbox: { west: 72, south: 15, east: 80, north: 22 },
+    fetch: async (url) => {
+      requested = String(url)
+      return new Response(csv, { headers: { 'content-type': 'text/csv' } })
+    },
+  })
+  assert.equal(result.status, 'healthy')
+  assert.equal(result.features.length, 1)
+  assert.deepEqual(result.features[0].geometry.coordinates, [73.8, 18.5])
+  assert.equal(result.features[0].properties.brightness, '320.1')
+  assert.match(requested, /72,15,80,22/)
+})
+
+test('FIRMS header-only CSV is a healthy empty layer', async () => {
+  const result = await fetchFiresInBbox({
+    mapKey: 'test-key',
+    fetch: async () => new Response('latitude,longitude,bright_ti4\n', { headers: { 'content-type': 'text/csv' } }),
+  })
+  assert.equal(result.status, 'healthy')
+  assert.deepEqual(result.features, [])
+})
+
+test('FIRMS non-CSV responses fail the schema instead of reporting a healthy empty layer', async () => {
+  await assert.rejects(
+    fetchFiresInBbox({
+      mapKey: 'test-key',
+      fetch: async () => new Response('Invalid Map Key', { headers: { 'content-type': 'text/plain' } }),
+    }),
+    /FIRMS CSV schema/,
+  )
+  const snapshot = await buildSituationalSnapshot({
+    enabled: true,
+    firmsKey: 'test-key',
+    now: 40_000,
+    bbox: { west: 72, south: 15, east: 80, north: 22 },
+    fetch: async (url) => {
+      if (isUsgsEarthquakeQuery(url)) {
+        return new Response(JSON.stringify({ features: [] }), { headers: { 'content-type': 'application/json' } })
+      }
+      return new Response('Invalid Map Key', { headers: { 'content-type': 'text/plain' } })
+    },
+  })
+  assert.equal(snapshot.sources.usgs.status, 'healthy')
+  assert.equal(snapshot.sources.firms.status, 'degraded')
+  assert.equal(snapshot.sources.firms.error, 'unavailable')
 })

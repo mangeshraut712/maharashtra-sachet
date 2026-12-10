@@ -92,11 +92,14 @@ export async function fetchFiresInBbox({
     timeoutMs: 12_000,
   })
   if (!response.ok) throw new Error(`FIRMS HTTP ${response.status}`)
-  const lines = response.text.trim().split(/\r?\n/)
-  if (lines.length < 2) return { status: 'healthy', type: 'FeatureCollection', features: [], meta: { source: 'nasa-firms', bbox } }
-  const headers = lines[0].split(',')
+  const text = response.text.trim()
+  if (!text) return { status: 'healthy', type: 'FeatureCollection', features: [], meta: { source: 'nasa-firms', bbox } }
+  const lines = text.split(/\r?\n/)
+  const headers = lines[0].split(',').map((header) => header.trim())
   const latIdx = headers.indexOf('latitude')
   const lonIdx = headers.indexOf('longitude')
+  if (latIdx < 0 || lonIdx < 0) throw new Error('Unsupported FIRMS CSV schema')
+  if (lines.length < 2) return { status: 'healthy', type: 'FeatureCollection', features: [], meta: { source: 'nasa-firms', bbox } }
   const features = []
   for (const line of lines.slice(1)) {
     const cols = line.split(',')
