@@ -108,7 +108,7 @@ export const SITUATION_KINDS = [
 ]
 
 export function situationKind(alert) {
-  const blob = `${alert.category || ''} ${alert.event || ''} ${alert.headline || ''} ${alert.headlineEn || ''}`.toLowerCase()
+  const blob = `${alert.category || ''} ${alert.event || ''} ${alert.headline || ''} ${alert.headlineEn || ''} ${alert.headlineMr || ''}`.toLowerCase()
   const rules = [
     ['transport', /transport|road closure|railway|traffic|flight|रस्ता बंद|वाहतूक/],
     ['water', /water supply|drinking water|पाणीपुरवठा/],
