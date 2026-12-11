@@ -15,7 +15,7 @@ export function isMaharashtraOceanThreat(row) {
   const threat = String(row.THREATSTATUS || row.threat || row.TYPE || '')
   if (/watch|warning/i.test(threat) && WEST_REGION.test(region)) return true
   if (WEST_REGION.test(region) && mag >= 6.5) return true
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || mag < 6.5) return false
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(mag) || mag < 6.5) return false
   const arabian = lat >= 5 && lat <= 30 && lon >= 50 && lon <= 78
   const carlsberg = lat >= -8 && lat <= 12 && lon >= 55 && lon <= 75
   return arabian || carlsberg

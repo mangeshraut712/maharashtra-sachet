@@ -102,6 +102,16 @@ test('INCOIS ignores Indonesia / Pacific quakes; keeps Makran–Arabian Sea sour
     isMaharashtraOceanThreat({ MAGNITUDE: 6.9, REGIONNAME: 'Arabian Sea', LATITUDE: 18.1, LONGITUDE: 68.4 }),
     true,
   )
+  assert.equal(
+    isMaharashtraOceanThreat({ MAGNITUDE: 'NA', REGIONNAME: 'Arabian Sea', LATITUDE: 18.1, LONGITUDE: 68.4 }),
+    false,
+  )
+})
+
+test('INCOIS drops unreadable magnitudes instead of emitting MNaN observations', async () => {
+  const rows = [{ EVID: 'na', MAGNITUDE: 'NA', REGIONNAME: 'Arabian Sea', LATITUDE: 18.1, LONGITUDE: 68.4, ORIGINTIME: '2026-09-05T10:00:00Z' }]
+  const alerts = await collectIncois({ fetch: async () => new Response(JSON.stringify({ datasets: rows }), { headers: { 'content-type': 'application/json' } }) })
+  assert.deepEqual(alerts, [])
 })
 
 test('mergeAlerts de-duplicates and ranks Imminent above advisory', () => {
