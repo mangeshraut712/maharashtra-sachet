@@ -175,7 +175,8 @@ export function publicSnapshot(state, now = Date.now()) {
   }))
   const alerts = mergeAlerts(Object.values(state.sources).filter(s => !['disabled', 'misconfigured'].includes(s.state)).map(s => s.records), { now }).map(sanitizePublicAlert)
   const activeSources = Object.values(sources).filter(s => s.status !== 'disabled')
-  const status = !state.generatedAt ? 'uninitialized' : activeSources.some(s => s.status === 'stale') ? 'stale'
+  const status = !state.generatedAt ? 'uninitialized' : activeSources.length === 0 ? 'degraded'
+    : activeSources.some(s => s.status === 'stale') ? 'stale'
     : activeSources.every(s => s.status === 'healthy') ? 'healthy' : 'degraded'
   return {
     generatedAt: state.generatedAt, status, polling: Boolean(state.generatedAt), alerts,
