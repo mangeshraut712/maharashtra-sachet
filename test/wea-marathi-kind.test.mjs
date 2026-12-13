@@ -15,3 +15,10 @@ test('a Marathi-only CAP alert gets its hazard kind at parse time', () => {
   assert.equal(alert.headlineMr, 'पुणे जिल्ह्यात मुसळधार पाऊस')
   assert.equal(alert.kind, 'rain')
 })
+
+test('rain forecasts do not match parts of unrelated Marathi words', () => {
+  for (const headlineMr of ['पूर्व भागात पाऊस', 'पूर्ण जिल्ह्यात पाऊस', 'आगामी पाऊस']) {
+    assert.equal(situationKind({ headlineEn: 'Rain', headlineMr }), 'rain')
+  }
+  assert.equal(situationKind({ headlineMr: 'जंगलात आग' }), 'fire')
+})
