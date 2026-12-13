@@ -22,3 +22,15 @@ test('rain forecasts do not match parts of unrelated Marathi words', () => {
   }
   assert.equal(situationKind({ headlineMr: 'जंगलात आग' }), 'fire')
 })
+
+test('distinguishes district names from Marathi fire and flood forms', () => {
+  for (const district of ['नागपूर', 'कोल्हापूर']) {
+    assert.equal(situationKind({ event: 'Heavy rainfall', headlineMr: district + ' जिल्ह्यात मुसळधार पाऊस' }), 'rain')
+  }
+  for (const headlineMr of ['पूरस्थिती', 'महापूर', 'पुराचा धोका', 'पूरग्रस्त भाग']) {
+    assert.equal(situationKind({ headlineMr }), 'flood')
+  }
+  for (const headlineMr of ['आगीचा धोका', 'आगीत नुकसान', 'आगलागी']) {
+    assert.equal(situationKind({ headlineMr }), 'fire')
+  }
+})
