@@ -40,3 +40,10 @@ for (const word of [
     assert.equal(situationKind({ event: `${word} near Pune` }), 'rain')
   })
 }
+
+test('inundation terms begin at a word boundary', () => {
+  assert.equal(situationKind({ event: 'Survey of noninundated areas' }), 'other')
+  for (const event of ['Inundation alert', 'Low-lying areas inundated', 'Canal inundating fields']) {
+    assert.equal(situationKind({ event }), 'flood')
+  }
+})
