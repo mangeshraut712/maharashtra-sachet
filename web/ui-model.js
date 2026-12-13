@@ -132,7 +132,9 @@ export function alertContent(alert, preferred = 'en') {
 // budget, the longest section is shortened so a trailing instruction, district
 // list or caveat is never cut off.
 export function clipAlertText(lines, max = 6000) {
+  if (max <= 0) return ''
   const parts = lines.filter(Boolean)
+  if (parts.length * 2 - 1 > max) return '…'
   for (let guard = 0; guard < parts.length + 1; guard++) {
     const excess = parts.join('\n').length - max
     if (excess <= 0) break

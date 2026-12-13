@@ -31,3 +31,9 @@ test('clipAlertText shortens the longest section, not the trailing ones', () => 
   assert.match(out, /\ninstruction\ndistricts: Pune$/)
   assert.equal(clipAlertText(['a', 'b'], 100), 'a\nb')
 })
+
+test('tiny budgets are respected even when no section can shrink further', () => {
+  assert.equal(clipAlertText(['A', 'B'], 0), '')
+  assert.equal(clipAlertText(['A', 'B'], 1), '…')
+  assert.ok(clipAlertText(['long', 'long', 'long'], 3).length <= 3)
+})
