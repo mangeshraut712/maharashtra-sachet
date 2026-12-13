@@ -93,7 +93,6 @@ export async function fetchFiresInBbox({
   })
   if (!response.ok) throw new Error(`FIRMS HTTP ${response.status}`)
   const text = response.text.trim()
-  if (!text) return { status: 'healthy', type: 'FeatureCollection', features: [], meta: { source: 'nasa-firms', bbox } }
   const lines = text.split(/\r?\n/)
   const headers = lines[0].split(',').map((header) => header.trim())
   const latIdx = headers.indexOf('latitude')

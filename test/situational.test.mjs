@@ -150,3 +150,15 @@ test('FIRMS non-CSV responses fail the schema instead of reporting a healthy emp
   assert.equal(snapshot.sources.firms.status, 'degraded')
   assert.equal(snapshot.sources.firms.error, 'unavailable')
 })
+
+test('a blank FIRMS response is missing the required CSV header', async () => {
+  for (const body of ['', ' \n']) {
+    await assert.rejects(
+      fetchFiresInBbox({
+        mapKey: 'test-key',
+        fetch: async () => new Response(body, { headers: { 'content-type': 'text/csv' } }),
+      }),
+      /FIRMS CSV schema/,
+    )
+  }
+})
