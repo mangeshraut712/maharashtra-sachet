@@ -118,7 +118,7 @@ export function situationKind(alert) {
     ['agriculture', /agriculture|crop|pest advisory|शेती|पीक/],
     ['tsunami', /tsunami|सुनामी/],
     ['cyclone', /cyclone|storm surge|चक्रीवादळ/],
-    ['flood', /flood|inundat|dam |lake release|(?<![\p{L}\p{M}])(?:महा)?(?:पूर(?=स्थिती|ग्रस्त|जन्य|सदृश|ामुळे|ाचा|ाचे|ात|$|[^\p{L}\p{M}])|पुरा(?=चा|ची|चे|त|मुळे|ने))|पाणी सोड/u],
+    ['flood', /flood|inundat|dam |lake release|(?<![\p{L}\p{M}])(?:महा)?(?:पूर(?=स्थिती|परिस्थिती|बाधित|ग्रस्त|जन्य|सदृश|ामुळे|ाचा|ाचे|ाच्या|ाला|ात|$|[^\p{L}\p{M}])|पुरा(?=चा|ची|चे|च्या|ला|त|मुळे|ने))|पाणी सोड/u],
     ['landslide', /landslide|landslip|दरडी/],
     ['earthquake', /earthquake|भूकंप/],
     ['lightning', /lightning|thunderstorm|विज/],

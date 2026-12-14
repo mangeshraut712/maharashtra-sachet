@@ -27,7 +27,7 @@ test('distinguishes district names from Marathi fire and flood forms', () => {
   for (const district of ['नागपूर', 'कोल्हापूर']) {
     assert.equal(situationKind({ event: 'Heavy rainfall', headlineMr: district + ' जिल्ह्यात मुसळधार पाऊस' }), 'rain')
   }
-  for (const headlineMr of ['पूरस्थिती', 'महापूर', 'पुराचा धोका', 'पूरग्रस्त भाग']) {
+  for (const headlineMr of ['पूरस्थिती', 'महापूर', 'पुराचा धोका', 'पूरग्रस्त भाग', 'पुराच्या पाण्यात वाढ', 'पूराच्या पाण्यात वाढ', 'पुराला सुरुवात', 'पूराला सुरुवात', 'पूरबाधित भाग', 'पूरपरिस्थिती']) {
     assert.equal(situationKind({ headlineMr }), 'flood')
   }
   for (const headlineMr of ['आगीचा धोका', 'आगीत नुकसान', 'आगलागी']) {
