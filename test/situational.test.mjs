@@ -153,6 +153,7 @@ test('FIRMS non-CSV responses fail the schema instead of reporting a healthy emp
 
 test('a blank FIRMS response is missing the required CSV header', async () => {
   for (const body of ['', ' \n']) {
+    resetSituationalCache()
     await assert.rejects(
       fetchFiresInBbox({
         mapKey: 'test-key',
@@ -160,5 +161,17 @@ test('a blank FIRMS response is missing the required CSV header', async () => {
       }),
       /FIRMS CSV schema/,
     )
+    const snapshot = await buildSituationalSnapshot({
+      enabled: true,
+      firmsKey: 'test-key',
+      now: 50_000,
+      bbox: { west: 72, south: 15, east: 80, north: 22 },
+      fetch: async (url) => isUsgsEarthquakeQuery(url)
+        ? new Response(JSON.stringify({ features: [] }), { headers: { 'content-type': 'application/json' } })
+        : new Response(body, { headers: { 'content-type': 'text/csv' } }),
+    })
+    assert.equal(snapshot.sources.usgs.status, 'healthy')
+    assert.equal(snapshot.sources.firms.status, 'degraded')
+    assert.equal(snapshot.sources.firms.error, 'unavailable')
   }
 })
