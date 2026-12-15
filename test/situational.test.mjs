@@ -95,6 +95,11 @@ test('USGS query window is derived from the supplied clock, not the wall clock',
   assert.equal(query.get('endtime'), '2026-01-15')
 })
 
+test('the abort reason fetchText uses for a timeout is reported as a timeout', () => {
+  assert.equal(situationalFailure(new Error('Upstream timeout')), 'timeout')
+  assert.equal(situationalFailure(new Error('Upstream request aborted')), 'timeout')
+})
+
 test('FIRMS CSV rows are clipped to the bbox and keep brightness', async () => {
   const csv = [
     'country_id,latitude,longitude,bright_ti4,instrument',
