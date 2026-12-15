@@ -131,6 +131,16 @@ test('disabled and misconfigured sources are not healthy empty feeds', async () 
   assert.equal(snapshot.sources.cpcb.ok, false)
 })
 
+test('a snapshot with every source disabled is never healthy', async () => {
+  const state = await collectSnapshot(emptyState(), SOURCE_IDS.map(id => ({ id, state: 'disabled' })), { now: NOW })
+  const snapshot = publicSnapshot(state, NOW)
+  assert.equal(Object.values(snapshot.sources).every(source => source.status === 'disabled'), true)
+  assert.equal(snapshot.status, 'degraded')
+  const response = await handleApi(new Request('http://localhost/api/health'), state, { now: NOW })
+  assert.equal(response.status, 503)
+  assert.equal((await response.json()).status, 'degraded')
+})
+
 test('pagination exposes all counted records and rejects invalid filters', async () => {
   const state = await collectSnapshot(emptyState(), success(Array.from({ length: 520 }, (_, i) => alert(String(i)))), { now: NOW })
   const first = await (await handleApi(new Request('http://localhost/api/v1/alerts?limit=500'), state, { now: NOW })).json()
