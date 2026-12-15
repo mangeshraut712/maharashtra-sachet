@@ -3,6 +3,7 @@ import {
   sourceStatus,
   matchingAlerts,
   alertContent,
+  clipAlertText,
   snapshotFresh,
   situationalNeedsFetch,
   nextPollMs,
@@ -586,7 +587,7 @@ function makeCard(alert) {
         'small',
       ),
     )
-  const explainText = [sample ? '[DEMO / SAMPLE DATA — NOT A LIVE GOVERNMENT ALERT]' : '', content.headline, content.description, content.instruction, (alert.districts || []).map(label).join(', ')].filter(Boolean).join('\n').slice(0, 2000)
+  const explainText = clipAlertText([sample ? '[DEMO / SAMPLE DATA — NOT A LIVE GOVERNMENT ALERT]' : '', content.headline, content.description, content.instruction, (alert.districts || []).map(label).join(', ')])
   const explain = node('a', tx('Explain in plain words', 'सोप्या शब्दांत समजून घ्या'))
   explain.href = `/explain${sample ? '?demo=1' : ''}#${new URLSearchParams({ alert: explainText })}`
   actions.append(explain)
