@@ -108,7 +108,7 @@ export const SITUATION_KINDS = [
 ]
 
 export function situationKind(alert) {
-  const blob = `${alert.category || ''} ${alert.event || ''} ${alert.headline || ''} ${alert.headlineEn || ''}`.toLowerCase()
+  const blob = `${alert.category || ''} ${alert.event || ''} ${alert.headline || ''} ${alert.headlineEn || ''} ${alert.headlineMr || ''}`.toLowerCase()
   const rules = [
     ['transport', /transport|road closure|railway|traffic|flight|रस्ता बंद|वाहतूक/],
     ['water', /water supply|drinking water|पाणीपुरवठा/],
@@ -118,14 +118,14 @@ export function situationKind(alert) {
     ['agriculture', /agriculture|crop|pest advisory|शेती|पीक/],
     ['tsunami', /tsunami|सुनामी/],
     ['cyclone', /cyclone|storm surge|चक्रीवादळ/],
-    ['flood', /flood|inundat|dam |lake release|पूर|पाणी सोड/],
+    ['flood', /flood|inundat|dam |lake release|(?<![\p{L}\p{M}])(?:महा)?(?:पूर(?=स्थिती|परिस्थिती|बाधित|ग्रस्त|जन्य|सदृश|ामुळे|ाचा|ाचे|ाच्या|ाला|ात|$|[^\p{L}\p{M}])|पुरा(?=चा|ची|चे|च्या|ला|त|मुळे|ने))|पाणी सोड/u],
     ['landslide', /landslide|landslip|दरडी/],
     ['earthquake', /earthquake|भूकंप/],
     ['lightning', /lightning|thunderstorm|विज/],
     ['heat', /heatwave|heat wave|उष्णतेची/],
     ['cold', /cold wave|शीत लहर|थंडी/],
     ['chemical', /chemical|gas leak|cbrne|विषारी|industrial (?:accident|leak|hazard)/],
-    ['fire', /fire|आग/],
+    ['fire', /fire|(?<![\p{L}\p{M}])आग(?=ी|लागी|$|[^\p{L}\p{M}])/u],
     ['health', /outbreak|pandemic|dengue|cholera|health/],
     ['child', /missing|abduct|child|बाल/],
     ['air', /aqi|pollution|smog|air quality/],
