@@ -21,8 +21,13 @@ function demoAlert({ id, sent, expires, districtId, kind, headline, headlineMr, 
 
 export function createDemoRelay(now = () => Date.now()) {
   let step = 0
+  let snapshotAt = now()
   function state() {
-    const current = now()
+    // Keep one paging revision across successive reads. Refresh an idle demo
+    // before the sample source goes stale, retaining the chosen lifecycle step.
+    const readAt = now()
+    if (readAt < snapshotAt || readAt - snapshotAt >= 60_000) snapshotAt = readAt
+    const current = snapshotAt
     const generatedAt = new Date(current).toISOString()
     const originalSent = new Date(current - 120_000).toISOString()
     const updateSent = new Date(current - 60_000).toISOString()
@@ -74,8 +79,8 @@ export function createDemoRelay(now = () => Date.now()) {
   return {
     getState: state,
     pollOnce: async () => state(),
-    advance() { step = Math.min(2, step + 1); return { step, state: state() } },
-    reset() { step = 0; return { step, state: state() } },
+    advance() { step = Math.min(2, step + 1); snapshotAt = now(); return { step, state: state() } },
+    reset() { step = 0; snapshotAt = now(); return { step, state: state() } },
   }
 }
 

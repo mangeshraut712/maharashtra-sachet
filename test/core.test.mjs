@@ -190,6 +190,65 @@ test('CAP does not lose expiry when only a secondary language supplies it',()=>{
   assert.equal(alert.expires,'2026-09-05T11:00:00Z')
   assert.deepEqual(mergeAlerts([[alert]],{now}),[])
 })
+test('concurrent CAP fetches retain feed order and bound in-flight requests',async()=>{
+  let active=0, peak=0
+  const entries=Array.from({length:7},(_,i)=>'<item><link>https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier='+i+'</link></item>').join('')
+  const fetch=async(url)=>{
+    if(String(url).includes('rss_'))return new Response('<rss><channel>'+entries+'</channel></rss>',{headers:{'content-type':'application/xml'}})
+    active++;peak=Math.max(peak,active)
+    const i=Number(new URL(url).searchParams.get('identifier'))
+    await new Promise(resolve=>setTimeout(resolve,18-i))
+    active--
+    return new Response(cap(info('en','Pune '+i)),{headers:{'content-type':'application/xml'}})
+  }
+  const result=await collectSachet({fetch,now})
+  assert.equal(peak,4)
+  assert.equal(active,0)
+  assert.deepEqual(result.alerts.map(a=>a.headlineEn),Array.from({length:7},(_,i)=>'Pune '+i))
+})
+function testFeed(count) {
+  const items = Array.from({ length: count }, (_, i) =>
+    `<item><link>https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=${i}</link></item>`)
+  return new Response(`<rss><channel>${items.join('')}</channel></rss>`, { headers: { 'content-type': 'application/xml' } })
+}
+
+test('failed CAP refresh drains current workers and stops scheduling further items', async () => {
+  let active = 0
+  const started = []
+  const fetch = async url => {
+    if (url.includes('rss_')) return testFeed(9)
+    const id = new URL(url).searchParams.get('identifier')
+    started.push(id)
+    if (id === '0') return new Response('failed', { status: 503 })
+    active++
+    await new Promise(resolve => setImmediate(resolve))
+    active--
+    return new Response(cap(info('en', 'Pune')), { headers: { 'content-type': 'application/xml' } })
+  }
+  await assert.rejects(collectSachet({ fetch, now }), /CAP HTTP 503/)
+  assert.equal(active, 0)
+  assert.deepEqual(started, ['0', '1', '2', '3'])
+})
+
+test('optional polygons cannot spend the request budget needed for later CAP entries', async () => {
+  const urls = []
+  const fetch = async url => {
+    urls.push(url)
+    if (url.includes('rss_')) return testFeed(5)
+    if (url.includes('polygon.xml')) return new Response('failed', { status: 503 })
+    const id = new URL(url).searchParams.get('identifier')
+    if (id !== '0') await new Promise(resolve => setImmediate(resolve))
+    const polygon = id === '0' ? '<parameter><valueName>Polygon URL</valueName><value>https://sachet.ndma.gov.in/cap_public_website/polygon.xml</value></parameter>' : ''
+    const xml = cap(info('en', 'Pune ' + id, polygon)).replace('<identifier>one</identifier>', `<identifier>${id}</identifier>`)
+    return new Response(xml, { headers: { 'content-type': 'application/xml' } })
+  }
+  const result = await collectSachet({ fetch, now, maxRequests: 6 })
+  assert.deepEqual(result.alerts.map(alert => alert.id), ['0', '1', '2', '3', '4'])
+  assert.equal(result.alerts[0].geometryStatus, 'unavailable')
+  assert.equal(urls.length, 6)
+  assert.ok(urls.every(url => !url.includes('polygon.xml')))
+})
+
 test('SACHET budget counts RSS and CAP requests',async()=>{
   let calls=0
   const fetch=async(url)=>{calls++;if(String(url).includes('rss_'))return new Response('<rss><channel><item><link>https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=x</link></item></channel></rss>',{headers:{'content-type':'application/xml'}});return new Response(cap(info('en','Pune notice')),{headers:{'content-type':'application/xml'}})}

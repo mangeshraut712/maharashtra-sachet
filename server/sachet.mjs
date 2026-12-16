@@ -166,9 +166,7 @@ export async function collectSachet(options = {}) {
   if (!feed.rss?.channel) throw new Error('Invalid SACHET RSS schema')
   const items = asArray(feed.rss?.channel?.item)
   if (items.length > maxRequests - requestCount) { const error = new Error('SACHET feed exceeds upstream request budget'); error.code = 'SOURCE_BUDGET_EXCEEDED'; throw error }
-  const alerts = []
   const cache = {}
-  let skipExternalPolygons = false
   async function cachedXml(url) {
     const previous = options.cache?.[url]
     const usable = previous && typeof previous.etag === 'string' && previous.etag.length <= 512 && typeof previous.xml === 'string'
@@ -183,7 +181,7 @@ export async function collectSachet(options = {}) {
     return result.text
   }
 
-  for (const item of items) {
+  const alerts = await mapPool(items, 4, async item => {
     const alert = parseCapAlert(await cachedXml(item.link), {
       guid: item.guid,
       link: item.link,
@@ -192,6 +190,13 @@ export async function collectSachet(options = {}) {
     })
     if (!alert?.id) throw new Error('Invalid SACHET CAP schema')
 
+    return alert
+  })
+
+  // Spend the shared request budget on required CAP records first. Optional
+  // polygons run in feed order so a rejection suppresses all later requests.
+  let skipExternalPolygons = false
+  for (const alert of alerts) {
     if (alert.polygonUrl && !alert.polygons.length) {
       const inactive = alert.status !== 'Actual' || alert.scope !== 'Public' || !['Alert','Update'].includes(alert.msgType) || (alert.expires && Date.parse(alert.expires) <= now)
       if (inactive) {
@@ -204,7 +209,6 @@ export async function collectSachet(options = {}) {
         if (attached.skipRemaining) skipExternalPolygons = true
       }
     }
-    alerts.push(alert)
   }
 
   return { unchanged: false, alerts, cache }
@@ -229,4 +233,24 @@ async function attachExternalPolygon(alert, session) {
     const message = typeof error?.message === 'string' ? error.message : ''
     return { skipRemaining: error?.code === 'SOURCE_BUDGET_EXCEEDED' || /SACHET polygon HTTP (?:403|429)$/.test(message) }
   }
+}
+
+async function mapPool(items, limit, fn) {
+  const results = new Array(items.length)
+  let cursor = 0
+  let failure
+  async function worker() {
+    while (!failure && cursor < items.length) {
+      const index = cursor++
+      try {
+        results[index] = await fn(items[index])
+      } catch (error) {
+        // Stop assigning work and drain in-flight requests before rejecting.
+        failure ??= { error }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+  if (failure) throw failure.error
+  return results
 }

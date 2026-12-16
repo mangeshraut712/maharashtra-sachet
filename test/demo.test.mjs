@@ -44,6 +44,24 @@ test('local demo advances Alert to Update to Cancel and resets', async t => {
   assert.equal((await (await fetch(`${base}/api/alerts`)).json()).count, 2)
 })
 
+test('local demo keeps pages stable and refreshes fixtures after a long idle period', async t => {
+  let time = Date.parse('2026-09-06T10:00:59Z')
+  const server = createDemoServer({ now: () => time })
+  const base = await start(server)
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const feed = async () => (await fetch(`${base}/api/alerts`)).json()
+  const first = await feed()
+  time += 2_000
+  assert.equal((await feed()).pagination.snapshot, first.pagination.snapshot)
+  await fetch(`${base}/__demo/advance`, { method: 'POST' })
+  time += 3_601_000
+  const current = await feed()
+  assert.equal(current.status, 'healthy')
+  assert.equal(current.count, 2)
+  assert.ok(current.alerts.some(alert => alert.id === 'demo-water-update'))
+  assert.ok(current.alerts.every(alert => alert.demo && !alert.official))
+})
+
 test('normal Node server has no demo mutation controls', async t => {
   const server = createRelayServer({ relay: createRelay({ collectors: [] }) })
   const base = await start(server)

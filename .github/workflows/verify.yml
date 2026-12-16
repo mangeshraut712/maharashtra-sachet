@@ -22,8 +22,16 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm audit
-      - run: npx playwright install --with-deps --no-shell chromium
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run test:tester-army
+        env:
+          E2E_TELEMETRY_DISABLED: '1'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tester-army-evidence
+          path: .e2e/
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

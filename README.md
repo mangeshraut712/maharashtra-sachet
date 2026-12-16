@@ -64,6 +64,10 @@ Framed captures of the live hub (current UI). An empty or partial bulletin is no
 
 </div>
 
+![Production homepage layout](docs/screenshots/desktop-home.png)
+
+The screenshot is the production layout captured on 6 Sept 2026. On 22 Sept the same page is serving live advisories.
+
 ## How to use (in short)
 
 1. Open the site. Read the independent-project banner and **Latest status**.
@@ -75,21 +79,36 @@ Framed captures of the live hub (current UI). An empty or partial bulletin is no
 
 Full walkthrough and dated status notes: [How to use](docs/HOW-TO.md) · [Recorded snapshot](docs/STATUS.md)
 
-## Historical live snapshot (6 September 2026)
+## Historical live snapshot (22 September 2026)
 
-Verified **6 Sept 2026, 00:59 IST** against production version `6645d3eb-b2e0-4070-bc55-81c18fc5f2af`. The one-minute scheduler advanced the healthy generation from `2026-09-05T19:27:58.576Z` to `2026-09-05T19:28:58.319Z`. Feeds and health can change after this snapshot.
+Checked **22 Sept 2026, 15:24 IST** against production version `3f9a6a2e-6c5a-4bae-b690-908f529f4454`. `/api/health` returned HTTP 200 with `status: healthy` and `generatedAt` `2026-09-22T09:54:17.314Z`. Feeds and counts can change after this snapshot. An empty bulletin would not be an all-clear.
 
 | Check | Result |
 | --- | --- |
-| Production health | HTTP 200, `status: healthy`, generation advanced within 60 seconds |
-| Active alerts | **0** (expired CAP records are excluded) |
-| SACHET | Healthy, **10** retained source records; none currently active |
-| IMD / INCOIS | Healthy checks, **0** current source records |
-| CWC / CPCB | Explicitly **disabled** (not connected) |
-| Districts | All **36** listed; none had a live alert in this snapshot |
-| Place search | Navi Mumbai → Raigad + Thane; Sawantwadi → Sindhudurg; Marunji → Pune, all labelled district aliases |
+| Homepage | HTTP 200. Independent banner, 36 districts, 12 citizen services, demo controls hidden |
+| `/api/health` | HTTP 200, `status: healthy`, `environment: production` |
+| Active alerts | **5** thunderstorm advisories, covering **18** districts |
+| SACHET | Healthy, **115** retained records. Map outlines from `FetchPolygonXMLFile` return HTTP 403, so those alerts are kept with geometry marked unavailable |
+| IMD | Healthy, **3** retained records |
+| INCOIS | Healthy, **0** current records |
+| CWC / CPCB | Explicitly **disabled** (not connected). The page therefore says partial coverage |
+| Place search | Navi Mumbai → Raigad + Thane; Sawantwadi → Sindhudurg; Marunji → Pune; Panaji → no Maharashtra match. All hits are district aliases |
+| Phone guide and pitch | `/phone-alerts` and `/pitch` return HTTP 200. `/phone-alerts.html` and `/pitch.html` redirect there |
 
-Staging version `d4af16ea-0bdc-41c4-bb52-35f416ce58d1` also passed desktop/mobile deployment tests and advanced from `19:29:58.101Z` to `19:30:58.545Z`. See the [dated verification report](docs/REALTIME-DEMO-VERIFICATION-2026-09-06.md).
+Earlier measurements remain in the [6 Sept verification report](docs/REALTIME-DEMO-VERIFICATION-2026-09-06.md). Full numbers: [dated snapshot](docs/STATUS.md).
+
+## Pre-deploy check — 22 Sept 2026
+
+Local checkout is `main` at `422613b`, run with Node 24.21.0 (`.node-version` is 24.19.0; engines accept any Node 24).
+
+| Gate | Result |
+| --- | --- |
+| `npm run typecheck` | Passed |
+| `npm test` | 76 passed, 3 live-network tests skipped, 0 failed |
+| `npm run build` | Staging dry-run packaged the Worker (227.90 KiB) |
+| Local browser suite | 18 passed (desktop and mobile): bulletin, demo lifecycle, place search, Marathi, accessibility, pitch, phone guide |
+| Production walkthrough | Homepage shows the five live advisories. SACHET, IMD and INCOIS read as checked. CWC and CPCB stay disconnected |
+| `npm audit` | Fails on a high advisory in `sharp`, pulled in by Wrangler and Miniflare. Those are dev tools. The public Worker does not ship `sharp`. GitHub Actions runs `npm audit`, so that job stays red until Wrangler moves past 4.130. Latest Wrangler at this check was 4.136.1 |
 
 ## Run locally
 
@@ -160,3 +179,15 @@ Other groups can fork it under MIT:
 4. Keep CAP as the only public alert authority. No SMS/push. No claiming to be the government.
 
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Optional modules: [packages/README.md](packages/README.md). Ops-only Jev shadow (default off): [docs/JEV-SHADOW.md](docs/JEV-SHADOW.md).
+
+The software is MIT licensed. Government content stays attributed to its source.
+
+### Civic journey verification
+
+`npm run test:tester-army` runs 13 functional journeys on desktop and mobile
+browser viewports through e2e 0.26.1 and web engine 0.11.2.
+See [the flow manifest and boundaries](docs/TESTER-ARMY.md). Existing unit and
+Playwright regressions remain. The lockfile pins the tested dependencies.
+
+The historical checks above describe their recorded dates. Check the live source
+status before relying on the current bulletin.
