@@ -18,6 +18,7 @@ function bookmarkedStation() {
 
 let selected = bookmarkedStation()
 window.addEventListener('hashchange', () => {
+  if (location.hash && !location.hash.startsWith('#station=')) return
   selected = bookmarkedStation()
   render()
 })
@@ -123,6 +124,12 @@ async function refresh() {
     loading = false; $('metroRefresh').disabled = false; render()
   }
 }
+
+// Move keyboard focus without replacing the station bookmark with #metroAlerts.
+document.querySelector('a[href="#metroAlerts"]').addEventListener('click', event => {
+  event.preventDefault()
+  $('metroAlerts').focus()
+})
 
 for (const station of METRO_STATIONS) {
   const item = node('li')
