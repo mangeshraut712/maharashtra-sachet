@@ -1236,3 +1236,177 @@ footer.container {
 .severity-badge[data-level='orange'] { background: #c2410c; color: #fff; }
 .severity-badge[data-level='yellow'] { background: #facc15; color: #222; }
 .severity-badge[data-level='green'] { background: #15803d; color: #fff; }
+
+/* Bulletin and district filters on the public portal. */
+.bulletin-page {
+  --green: #12554f;
+  --line: #d5dfdf;
+  --muted: #4c6067;
+  --radius: 10px;
+  color: #192f39;
+  background: #f2f6f6;
+}
+.bulletin-page [hidden] { display: none; }
+.bulletin-page .independent {
+  background: #102f36;
+  color: #e2f2f1;
+  border: 0;
+}
+.bulletin-page .independent a { color: #fff; }
+.bulletin-page .site-header { padding-block: 16px; }
+.bulletin-page .brand img { width: 54px; height: 54px; }
+.bulletin-page .brand { gap: 15px; }
+.bulletin-page .brand small { display: none; }
+.bulletin-page .brand-marathi { color: var(--green); margin-bottom: 2px; }
+.bulletin-page .portal-nav { background: #fff; border-block: 1px solid var(--line); }
+.bulletin-page .portal-nav .container { gap: clamp(14px, 2.6vw, 42px); }
+.bulletin-page .portal-nav a {
+  padding: 12px 0;
+  color: #244146;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+}
+.bulletin-page .portal-nav a:first-child,
+.bulletin-page .portal-nav a:hover {
+  border-color: #197269;
+  color: var(--green);
+  text-decoration: none;
+}
+.bulletin-intro,.bulletin-intro > div,.filter-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.bulletin-intro { margin: 24px 0 18px; justify-content: space-between; }
+.bulletin-intro h1 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); white-space: normal; }
+.bulletin-intro a,.jump-bulletin { font-size: .86rem; font-weight: 650; }
+#openDemo,.jump-bulletin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--green);
+  color: white;
+  border-radius: 7px;
+  text-decoration: none;
+}
+#openDemo[hidden] { display: none; }
+.bulletin-page :is(.connection,.notice,.map-panel,.alert-card) { border-radius: var(--radius); }
+.bulletin-page .connection { font-size: .87rem; }
+.bulletin-page .update-label {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+  align-self: center;
+  padding-block: 0;
+}
+.bulletin-page #refreshBtn { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.bulletin-page .demo-banner { font-size: .86rem; padding: 10px 15px; }
+#demoStatus:empty,.demo-banner p:has(#exitDemo[hidden]) { display: none; }
+.bulletin-grid {
+  display: grid;
+  grid-template-columns: clamp(320px, 29vw, 380px) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  margin: 22px 0 30px;
+}
+.filter-panel {
+  margin: 0;
+  padding: 20px;
+  border-top: 4px solid #20756d;
+}
+.filter-panel .section-title { flex-wrap: wrap; gap: 5px; }
+.filter-panel .eyebrow,.feed-heading .eyebrow { color: var(--green); letter-spacing: .1em; }
+.filter-panel .text-button { font-size: .8rem; }
+.filter-panel .filters { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.filter-panel .location-search { margin-top: 12px; }
+.filter-panel .location-search button { font-size: .82rem; padding-inline: 10px; }
+.filter-panel :is(select,input) { border-radius: 7px; font-size: .89rem; background: #fbfcfc; border-color: #bdccce; }
+.filter-panel :is(.location-search label,.filters label > span) { font-size: .82rem; }
+.filter-panel .jump-bulletin { display: none; }
+.bulletin-page .feed-heading {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.bulletin-page .feed-heading h2 { font-size: 1.55rem; letter-spacing: -.03em; }
+.bulletin-page .count-badge {
+  background: #e1edeb;
+  color: #174b47;
+  border-color: #bcd6d2;
+  font-size: .84rem;
+  padding: 6px 12px;
+}
+#feedNote { font-size: .86rem; margin-top: 6px; }
+.filter-pills { gap: 8px; margin-top: 12px; }
+.filter-pills:empty { display: none; }
+.filter-pills button {
+  padding: 7px 13px;
+  font-size: .82rem;
+  border-radius: 24px;
+  min-height: 39px;
+  border-color: #b9cccc;
+}
+#applied button { background: #e3eeec; }
+.filter-pills button[aria-pressed="true"] { background: var(--green); color: white; }
+.bulletin-page .alert-card { border-left-color: #34796f; }
+.bulletin-page .alert-card.urgent { border-left-color: #ad3e2d; }
+.bulletin-page .alert-bar { padding: 13px 20px; font-size: .8rem; background: #e3efed; color: #114f48; }
+.bulletin-page .urgent .alert-bar { background: #ffeee7; color: #913221; }
+.bulletin-page .alert-body h3 { font-size: 1.26rem; }
+.bulletin-page .alert-meta { font-size: .84rem; margin-top: 4px; }
+.bulletin-page .description { font-size: .98rem; }
+.bulletin-page .empty { border-radius: 12px; padding: 42px 24px; }
+.bulletin-page .metro-entry { border-top-color: #246e67; }
+.metro-entry .demo-actions { align-items: center; gap: 16px; margin-top: 12px; }
+.metro-entry .call-button { margin: 0; width: auto; }
+@media (max-width: 920px) {
+  .bulletin-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .filter-panel .filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .filter-panel .jump-bulletin { display: inline-flex; margin-top: 14px; }
+  .bulletin-page .portal-nav .container {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-inline: 16px;
+    gap: 24px;
+  }
+  .bulletin-page .portal-nav a { white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .bulletin-page .site-header { gap: 10px; padding-block: 12px; }
+  .bulletin-page .brand { gap: 9px; }
+  .bulletin-page .brand img { width: 38px; height: 38px; }
+  .bulletin-page .brand strong { font-size: 1.05rem; }
+  .bulletin-page .header-actions { gap: 10px; margin: 0; width: 100%; justify-content: space-between; }
+  .bulletin-page .header-actions .emergency-link { font-size: .78rem; padding-inline: 13px; }
+  .bulletin-intro { margin: 16px 0 12px; gap: 9px; }
+  .bulletin-intro h1 { font-size: 1.38rem; }
+  .bulletin-intro > div { width: 100%; justify-content: space-between; gap: 8px; }
+  .bulletin-intro a { font-size: .8rem; }
+  .bulletin-page .connection {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 4px 12px 12px;
+    gap: 0 8px;
+    font-size: .8rem;
+  }
+  .bulletin-page .update-label { border: 0; padding: 0; }
+  .bulletin-page .connection-status { grid-row: 2; grid-column: 1/-1; }
+  .bulletin-page .demo-banner { gap: 8px; font-size: .8rem; }
+  .bulletin-grid { margin: 16px 0 22px; }
+  .filter-panel { padding: 14px; }
+  .filter-panel .filters { margin-top: 12px; }
+  .filter-panel .filters select { font-size: .83rem; }
+  .filter-panel .location-search input { font-size: 1rem; }
+  .filter-panel .eyebrow { display: none; }
+  .bulletin-page .feed-heading h2 { font-size: 1.24rem; }
+  .bulletin-page .map-panel { padding: 14px; }
+}
+@media print {
+  .bulletin-grid { display: block; }
+  .filter-pills button[aria-pressed=false],#openDemo { display:none; }
+}

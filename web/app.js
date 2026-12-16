@@ -54,12 +54,17 @@ const MR = {
   independent: 'स्वतंत्र नागरी उपक्रम · हे शासकीय संकेतस्थळ नाही',
   officialSachet: 'अधिकृत NDMA SACHET ↗',
   brandSub: 'स्वतंत्र सार्वजनिक माहिती संकेतस्थळ',
+  openDemo: 'नमुना सूचना फलक पाहा ↗',
+  showFeed: 'सूचना फलक पाहा ↓',
+  districtDirectory: '३६ जिल्हे',
+  mobility: 'पुणे मेट्रो',
+  explainerNav: 'सूचना समजून घ्या',
   alertsNav: 'सूचना',
   mapNav: 'नकाशा',
   mapEyebrow: 'दिशा समजून घेण्यासाठी',
   mapTitle: 'सूचना नकाशा',
   mapDisclaimer:
-    'हा नकाशा रिले केलेल्या सूचना क्षेत्रे दाखवतो. हे अधिकृत शासकीय नकाशन नाही. खालील सूचना फलक व जारीकर्त्याचे दुवे हे विश्वासार्ह स्रोत आहेत. CAP बहुभुज नसल्यास जिल्हा बिंदू अंदाजे आहेत.',
+    'हा नकाशा रिले केलेल्या सूचना क्षेत्रे दाखवतो. हे अधिकृत शासकीय नकाशन नाही. सूचना फलक व जारीकर्त्याचे दुवे हे विश्वासार्ह स्रोत आहेत. CAP बहुभुज नसल्यास जिल्हा बिंदू अंदाजे आहेत.',
   mapCaption: 'उपलब्ध असल्यास अधिकृत CAP भूमिती वापरली जाते.',
   situationalEyebrow: 'पर्यायी संदर्भ',
   situationalNote:
@@ -249,8 +254,8 @@ function applyLanguage() {
     state.lang === 'en' ? 'Switch language to मराठी' : 'भाषा English करा',
   )
   $('place').placeholder = tx(
-    'Try Pune, Sawantwadi, Chandgad…',
-    'पुणे, सावंतवाडी, चंदगड…',
+    'Pune, Sawantwadi…',
+    'पुणे, सावंतवाडी…',
   )
   $('notifyBtn').textContent = state.notify
     ? tx('Turn notifications off', 'ब्राउझर सूचना बंद करा')
@@ -271,7 +276,7 @@ function fillSelects() {
     [
       'district',
       state.meta?.districts,
-      tx('All Maharashtra districts', 'महाराष्ट्रातील सर्व जिल्हे'),
+      tx('All districts', 'सर्व जिल्हे'),
     ],
     ['region', state.meta?.regions, tx('All regions', 'सर्व प्रदेश')],
     [
@@ -383,6 +388,7 @@ function renderStatus() {
   if (demoBanner) demoBanner.hidden = !isDemo()
   $('demoControls').hidden = state.meta?.demoControls !== true
   $('exitDemo').hidden = !queryDemo
+  $('openDemo').hidden = isDemo()
   $('metroEntry').href = isDemo() ? '/metro?demo=1' : '/metro'
   if (isDemo()) {
     $('notifyBtn').disabled = true
@@ -595,7 +601,62 @@ function makeCard(alert) {
   card.append(bar, body)
   return card
 }
+function renderFilterButtons() {
+  const selected = filters()
+  const applied = $('applied')
+  const quick = $('quickKinds')
+  const focused = document.activeElement?.dataset.filterKey
+  applied.replaceChildren()
+  quick.replaceChildren()
+
+  for (const [id, value] of Object.entries(selected)) {
+    if (!value) continue
+    const control = $(id)
+    const title = control.selectedOptions[0].textContent
+    const button = node('button', title + ' ×')
+    button.type = 'button'
+    button.dataset.filterKey = id
+    button.setAttribute('aria-label', tx('Remove filter', 'फिल्टर काढा') + ' ' + title)
+    button.addEventListener('click', () => {
+      control.value = ''
+      if (id === 'district') {
+        $('place').value = ''
+        clearPlaceResults()
+        searchSequence++
+      }
+      render()
+    })
+    applied.append(button)
+  }
+
+  // Count the current snapshot under every filter except situation itself.
+  const scoped = matchingAlerts(state.alerts, { ...selected, kind: '' }, state.meta?.regions || [])
+  const counts = new Map()
+  for (const alert of scoped) counts.set(alert.kind, (counts.get(alert.kind) || 0) + 1)
+  if (scoped.length && state.meta?.situationKinds?.length) {
+    for (const option of $('kind').options) {
+      const count = option.value ? counts.get(option.value) : scoped.length
+      if (!count) continue
+      const button = node('button', option.textContent + ' · ' + number(count))
+      button.type = 'button'
+      button.dataset.filterKey = 'situation-' + option.value
+      button.setAttribute('aria-pressed', String(selected.kind === option.value))
+      button.addEventListener('click', () => {
+        $('kind').value = option.value
+        render()
+      })
+      quick.append(button)
+    }
+  }
+  if (focused) {
+    const replacement = [...applied.children, ...quick.children].find(button => button.dataset.filterKey === focused)
+    const target = replacement || $('alerts')
+    target.focus({ preventScroll: true })
+  }
+}
+
 function renderBulletin(mode, alerts = selectedAlerts()) {
+  renderFilterButtons()
   const feed = $('feed')
   feed.replaceChildren()
   $('alertCount').textContent =
@@ -769,6 +830,9 @@ function renderCoverage() {
     button.addEventListener('click', () => {
       $('district').value = district.id
       $('region').value = ''
+      $('place').value = ''
+      searchSequence++
+      clearPlaceResults()
       render()
       $('alerts').focus()
     })
@@ -1193,6 +1257,12 @@ $('resetBtn').addEventListener('click', () => {
 for (const id of ['district', 'region', 'kind', 'weaClass'])
   $(id).addEventListener('change', () => {
     if (id === 'region') $('district').value = ''
+    if (id === 'district' && $('district').value) {
+      const region = state.meta?.regions?.find(item => item.id === $('region').value)
+      if (!region?.districtIds?.includes($('district').value)) $('region').value = ''
+    }
+    if (id === 'district' || id === 'region') $('place').value = ''
+    searchSequence++
     clearPlaceResults()
     render()
   })

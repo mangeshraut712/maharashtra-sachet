@@ -13,7 +13,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body>
+  <body class="bulletin-page">
     <a class="skip" href="#alerts" data-i18n="skip">Skip to alerts</a>
     <div class="independent">
       <div class="container">
@@ -52,41 +52,17 @@
         <a href="#coverage" data-i18n="coverageNav">District directory</a>
         <a href="#sourcePanel" data-i18n="sourcesNav">Source status</a>
         <a href="/phone-alerts.html" data-i18n="readinessNav">Phone alert guide</a>
-        <a href="/explain.html">Alert explainer</a>
+        <a href="/explain.html" data-i18n="explainerNav">Alert explainer</a>
       </div>
     </nav>
     <main class="container">
-      <section class="hero" aria-labelledby="heroTitle">
+      <div class="bulletin-intro">
+        <h1 id="heroTitle" data-i18n="heroTitle">Public alerts &amp; citizen services</h1>
         <div>
-          <p class="eyebrow" data-i18n="eyebrow">
-            INFORMATION FOR CITIZENS
-          </p>
-          <h1 id="heroTitle" data-i18n="heroTitle">
-            Public alerts &amp; citizen services
-          </h1>
-          <p class="hero-copy" data-i18n="heroCopy">
-            Find public alerts for your district, check source updates and access
-            essential services across Maharashtra.
-          </p>
+          <a href="#coverage" data-i18n="districtDirectory">36 districts</a>
+          <a id="openDemo" href="/?demo=1" data-i18n="openDemo" hidden>Explore sample bulletin ↗</a>
         </div>
-        <div class="hero-aside">
-          <div class="coverage-mark" aria-hidden="true">
-            <span>36</span>
-          </div>
-          <p data-i18n="heroAside">
-            Districts across Maharashtra.<br />Local information. Clear sources.
-          </p>
-        </div>
-      </section>
-      <section class="metro-entry location-panel" aria-labelledby="metroTitle">
-        <p class="eyebrow">CIVIC + URBAN MOBILITY · CODEX DAYLINE</p>
-        <h2 id="metroTitle" data-i18n="metroTitle">Along my Metro ride</h2>
-        <p data-i18n="metroCopy">Vanaz ↔ Ramwadi · Understand Pune district public alerts as you travel.</p>
-        <div class="demo-actions">
-          <a id="metroEntry" class="call-button" href="/metro" data-i18n="metroEntry">Open Metro Sachet</a>
-          <a href="/metro?demo=1" data-i18n="demoEntry">60-second DEMO / sample data</a>
-        </div>
-      </section>
+      </div>
       <div id="connection" class="connection">
         <strong class="update-label" data-i18n="updateLabel">Latest status</strong>
         <div id="connectionStatus" class="connection-status" role="status" aria-live="polite" aria-atomic="true">
@@ -113,6 +89,92 @@
           emergency, call <a href="tel:112">112</a>.
         </div></noscript
       >
+      <div class="bulletin-grid">
+        <section class="location-panel filter-panel" aria-labelledby="locationTitle">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow" data-i18n="locationEyebrow">DISTRICT INFORMATION</p>
+              <h2 id="locationTitle" data-i18n="locationTitle">
+                Select your area
+              </h2>
+            </div>
+            <button
+              class="text-button"
+              id="resetBtn"
+              type="button"
+              data-i18n="reset"
+            >
+              Reset filters
+            </button>
+          </div>
+          <form id="locationForm" class="location-search" role="search">
+            <label for="place" data-i18n="placeLabel"
+              >Find a town, village or district</label
+            >
+            <div>
+              <input
+                id="place"
+                name="place"
+                type="search"
+                autocomplete="off"
+                maxlength="80"
+                placeholder="Pune, Sawantwadi…"
+                aria-describedby="placeNote"
+                aria-controls="placeResults"
+              /><button type="submit" data-i18n="search">Find place</button>
+            </div>
+          </form>
+          <p id="placeNote" class="hint" data-i18n="placeNote">
+            Place names match to districts. Exact village and ward coverage is not
+            verified.
+          </p>
+          <div id="placeResults" class="place-results" aria-live="polite"></div>
+          <div class="filters">
+            <label
+              ><span data-i18n="region">Region</span
+              ><select id="region">
+                <option value="">All regions</option>
+              </select></label
+            ><label
+              ><span data-i18n="district">District</span
+              ><select id="district">
+                <option value="">All districts</option>
+              </select></label
+            ><label
+              ><span data-i18n="situation">Situation</span
+              ><select id="kind">
+                <option value="">All situations</option>
+              </select></label
+            ><label
+              ><span data-i18n="priority">Alert category</span
+              ><select id="weaClass">
+                <option value="">All categories</option>
+              </select></label
+            >
+          </div>
+          <a class="jump-bulletin" href="#alerts" data-i18n="showFeed">View bulletin ↓</a>
+        </section>
+        <section id="alerts" aria-labelledby="alertsTitle" tabindex="-1">
+          <div class="section-title feed-heading">
+            <div>
+              <p class="eyebrow" id="scopeLabel">ACROSS MAHARASHTRA</p>
+              <h2 id="alertsTitle" data-i18n="alertsTitle">
+                Public alert bulletin
+              </h2>
+            </div>
+            <span id="alertCount" class="count-badge" aria-live="polite" aria-atomic="true">—</span>
+          </div>
+          <p id="feedNote" class="hint"></p>
+          <div id="applied" class="filter-pills"></div>
+          <div id="quickKinds" class="filter-pills"></div>
+          <div id="feed" class="feed" aria-busy="true">
+            <div class="empty">
+              <h3>Checking public feeds…</h3>
+              <p>Source availability will appear here.</p>
+            </div>
+          </div>
+        </section>
+      </div>
       <section id="alertMapSection" class="map-panel" aria-labelledby="mapTitle">
         <div class="section-title">
           <div>
@@ -122,7 +184,7 @@
         </div>
         <p class="map-disclaimer" data-i18n="mapDisclaimer">
           This map helps you see relayed alert areas. It is not official government
-          mapping. Read the bulletin text and issuer links below — they are the
+          mapping. Read the bulletin text and issuer links — they are the
           source of truth. District dots are approximate when CAP polygons are
           missing.
         </p>
@@ -151,89 +213,17 @@
           <p id="situationalStatus" class="small" role="status"></p>
         </div>
       </section>
-      <section class="location-panel" aria-labelledby="locationTitle">
-        <div class="section-title">
-          <div>
-            <p class="eyebrow" data-i18n="locationEyebrow">DISTRICT INFORMATION</p>
-            <h2 id="locationTitle" data-i18n="locationTitle">
-              Select your area
-            </h2>
-          </div>
-          <button
-            class="text-button"
-            id="resetBtn"
-            type="button"
-            data-i18n="reset"
-          >
-            Reset filters
-          </button>
-        </div>
-        <form id="locationForm" class="location-search" role="search">
-          <label for="place" data-i18n="placeLabel"
-            >Find a town, village or district</label
-          >
-          <div>
-            <input
-              id="place"
-              name="place"
-              type="search"
-              autocomplete="off"
-              maxlength="80"
-              placeholder="Try Pune, Sawantwadi, Chandgad…"
-              aria-describedby="placeNote"
-              aria-controls="placeResults"
-            /><button type="submit" data-i18n="search">Find place</button>
-          </div>
-        </form>
-        <p id="placeNote" class="hint" data-i18n="placeNote">
-          Place names match to districts. Exact village and ward coverage is not
-          verified.
-        </p>
-        <div id="placeResults" class="place-results" aria-live="polite"></div>
-        <div class="filters">
-          <label
-            ><span data-i18n="region">Region</span
-            ><select id="region">
-              <option value="">All regions</option>
-            </select></label
-          ><label
-            ><span data-i18n="district">District</span
-            ><select id="district">
-              <option value="">All Maharashtra districts</option>
-            </select></label
-          ><label
-            ><span data-i18n="situation">Situation</span
-            ><select id="kind">
-              <option value="">All situations</option>
-            </select></label
-          ><label
-            ><span data-i18n="priority">Alert category</span
-            ><select id="weaClass">
-              <option value="">All categories</option>
-            </select></label
-          >
+      <section class="metro-entry location-panel" aria-labelledby="metroTitle">
+        <p class="eyebrow" data-i18n="mobility">PUNE METRO</p>
+        <h2 id="metroTitle" data-i18n="metroTitle">Along my Metro ride</h2>
+        <p data-i18n="metroCopy">Vanaz ↔ Ramwadi · Understand Pune district public alerts as you travel.</p>
+        <div class="demo-actions">
+          <a id="metroEntry" class="call-button" href="/metro" data-i18n="metroEntry">Open Metro Sachet</a>
+          <a href="/metro?demo=1" data-i18n="demoEntry">60-second DEMO / sample data</a>
         </div>
       </section>
       <div class="dashboard">
         <div class="main-column">
-          <section id="alerts" aria-labelledby="alertsTitle" tabindex="-1">
-            <div class="section-title feed-heading">
-              <div>
-                <p class="eyebrow" id="scopeLabel">ACROSS MAHARASHTRA</p>
-                <h2 id="alertsTitle" data-i18n="alertsTitle">
-                  Public alert bulletin
-                </h2>
-              </div>
-              <span id="alertCount" class="count-badge" aria-live="polite" aria-atomic="true">—</span>
-            </div>
-            <p id="feedNote" class="hint"></p>
-            <div id="feed" class="feed" aria-busy="true">
-              <div class="empty">
-                <h3>Checking public feeds…</h3>
-                <p>Source availability will appear here.</p>
-              </div>
-            </div>
-          </section>
           <section
             id="services"
             class="services"
