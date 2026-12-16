@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+async function holdPlaceLookup(page) {
+  const pending = Promise.withResolvers()
+  await page.route('**/api/locations?**', route => pending.resolve(route), { times: 1 })
+  await page.locator('#place').fill('Sawantwadi')
+  await page.locator('#locationForm button').click()
+  return pending.promise
+}
+
 test.describe('main alert flows', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
@@ -66,6 +74,37 @@ test.describe('main alert flows', () => {
     await expect(page.locator('#langBtn')).toHaveAccessibleName(/English/)
     await expect(page.locator('#feed')).toContainText('मारुंजी')
     await expect(page.getByRole('link', { name: /अधिकृत पोर्टल/ }).first()).toHaveAccessibleName(/नवीन टॅब/)
+  })
+
+  test('place lookup survives situation and category changes before and after results arrive', async ({ page }) => {
+    const route = await holdPlaceLookup(page)
+    await page.locator('#kind').selectOption('water')
+    await page.locator('#weaClass').selectOption('WEATHER_ADVISORY')
+    await expect(page.locator('#placeStatus')).toContainText('Finding district matches')
+    await route.continue()
+    const match = page.locator('#placeResults button').first()
+    await expect(match).toContainText(/sawantwadi/i)
+    await page.locator('#kind').selectOption('')
+    await page.locator('#weaClass').selectOption('')
+    await match.click()
+    await expect(page.locator('#district')).toHaveValue('sindhudurg')
+    await expect(page.locator('#feed')).toContainText('Sindhudurg road advisory')
+  })
+
+  test('a late lookup cannot replace an edited query or a newer district choice', async ({ page }) => {
+    for (const change of ['query', 'district']) {
+      const route = await holdPlaceLookup(page)
+      if (change === 'query') await page.locator('#place').fill('Pune')
+      else await page.locator('#district').selectOption('pune')
+      await expect(page.locator('#placeResults')).toBeEmpty()
+      const response = page.waitForResponse(route.request().url())
+      await route.continue()
+      await (await response).finished()
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await expect(page.locator('#placeResults')).toBeEmpty()
+      await expect(page.locator('#place')).toHaveValue(change === 'query' ? 'Pune' : '')
+      await expect(page.locator('#district')).toHaveValue(change === 'query' ? '' : 'pune')
+    }
   })
 
   test('place search announces a district match without treating it as a village boundary', async ({ page }) => {

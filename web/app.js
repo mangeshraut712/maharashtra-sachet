@@ -619,11 +619,7 @@ function renderFilterButtons() {
     button.setAttribute('aria-label', tx('Remove filter', 'फिल्टर काढा') + ' ' + title)
     button.addEventListener('click', () => {
       control.value = ''
-      if (id === 'district') {
-        $('place').value = ''
-        clearPlaceResults()
-        searchSequence++
-      }
+      if (id === 'district' || id === 'region') resetPlaceSearch()
       render()
     })
     applied.append(button)
@@ -830,9 +826,7 @@ function renderCoverage() {
     button.addEventListener('click', () => {
       $('district').value = district.id
       $('region').value = ''
-      $('place').value = ''
-      searchSequence++
-      clearPlaceResults()
+      resetPlaceSearch()
       render()
       $('alerts').focus()
     })
@@ -1154,6 +1148,15 @@ function clearPlaceResults() {
   $('place').setAttribute('aria-describedby', 'placeNote')
   $('place').removeAttribute('aria-invalid')
 }
+function invalidatePlaceSearch() {
+  searchSequence++
+  clearPlaceResults()
+}
+function resetPlaceSearch() {
+  $('place').value = ''
+  invalidatePlaceSearch()
+}
+$('place').addEventListener('input', invalidatePlaceSearch)
 $('locationForm').addEventListener('submit', async (event) => {
   event.preventDefault()
   const query = $('place').value.trim()
@@ -1249,9 +1252,7 @@ $('demoAdvance').addEventListener('click', () => runDemoControl('advance'))
 $('demoReset').addEventListener('click', () => runDemoControl('reset'))
 $('resetBtn').addEventListener('click', () => {
   for (const id of ['district', 'region', 'kind', 'weaClass']) $(id).value = ''
-  $('place').value = ''
-  clearPlaceResults()
-  searchSequence++
+  resetPlaceSearch()
   render()
 })
 for (const id of ['district', 'region', 'kind', 'weaClass'])
@@ -1261,9 +1262,7 @@ for (const id of ['district', 'region', 'kind', 'weaClass'])
       const region = state.meta?.regions?.find(item => item.id === $('region').value)
       if (!region?.districtIds?.includes($('district').value)) $('region').value = ''
     }
-    if (id === 'district' || id === 'region') $('place').value = ''
-    searchSequence++
-    clearPlaceResults()
+    if (id === 'district' || id === 'region') resetPlaceSearch()
     render()
   })
 $('notifyBtn').addEventListener('click', async () => {
