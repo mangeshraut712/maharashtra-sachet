@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+async function holdPlaceLookup(page) {
+  const pending = Promise.withResolvers()
+  await page.route('**/api/locations?**', route => pending.resolve(route), { times: 1 })
+  await page.locator('#place').fill('Sawantwadi')
+  await page.locator('#locationForm button').click()
+  return pending.promise
+}
+
 test.describe('main alert flows', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/')
@@ -51,6 +59,32 @@ test.describe('main alert flows', () => {
     await expect(source).toHaveAccessibleName(/opens in a new tab/i)
   })
 
+  test('metadata refresh selects the all option for removed filters and keeps valid ones', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.locator('#region').selectOption('konkan')
+    await page.locator('#kind').selectOption('water')
+    await page.locator('#weaClass').selectOption('WEATHER_ADVISORY')
+    await expect(page.locator('#feed article')).toHaveCount(0)
+
+    const meta = await (await page.request.get('/api/meta')).json()
+    await page.route('**/api/meta', route => route.fulfill({
+      json: {
+        ...meta,
+        situationKinds: meta.situationKinds.filter(row => row.id !== 'water'),
+        weaClasses: meta.weaClasses.filter(row => row.id !== 'WEATHER_ADVISORY'),
+      },
+    }))
+    await page.locator('#refreshBtn').click()
+    await expect(page.locator('#refreshBtn')).toBeEnabled()
+    await expect(page.locator('#region')).toHaveValue('konkan')
+    await expect(page.locator('#applied button')).toHaveCount(1)
+    await expect(page.locator('#feed')).toContainText('Sindhudurg road advisory')
+    expect(errors).toEqual([])
+    await expect(page.locator('#kind option:checked')).toHaveText('All situations')
+    await expect(page.locator('#weaClass option:checked')).toHaveText('All categories')
+  })
+
   test('refresh keeps the bulletin and the status control outside the live region', async ({ page }) => {
     await expect(page.locator('#connectionStatus')).toHaveAttribute('role', 'status')
     await expect(page.locator('#connectionStatus button')).toHaveCount(0)
@@ -66,6 +100,37 @@ test.describe('main alert flows', () => {
     await expect(page.locator('#langBtn')).toHaveAccessibleName(/English/)
     await expect(page.locator('#feed')).toContainText('मारुंजी')
     await expect(page.getByRole('link', { name: /अधिकृत पोर्टल/ }).first()).toHaveAccessibleName(/नवीन टॅब/)
+  })
+
+  test('place lookup survives situation and category changes before and after results arrive', async ({ page }) => {
+    const route = await holdPlaceLookup(page)
+    await page.locator('#kind').selectOption('water')
+    await page.locator('#weaClass').selectOption('WEATHER_ADVISORY')
+    await expect(page.locator('#placeStatus')).toContainText('Finding district matches')
+    await route.continue()
+    const match = page.locator('#placeResults button').first()
+    await expect(match).toContainText(/sawantwadi/i)
+    await page.locator('#kind').selectOption('')
+    await page.locator('#weaClass').selectOption('')
+    await match.click()
+    await expect(page.locator('#district')).toHaveValue('sindhudurg')
+    await expect(page.locator('#feed')).toContainText('Sindhudurg road advisory')
+  })
+
+  test('a late lookup cannot replace an edited query or a newer district choice', async ({ page }) => {
+    for (const change of ['query', 'district']) {
+      const route = await holdPlaceLookup(page)
+      if (change === 'query') await page.locator('#place').fill('Pune')
+      else await page.locator('#district').selectOption('pune')
+      await expect(page.locator('#placeResults')).toBeEmpty()
+      const response = page.waitForResponse(route.request().url())
+      await route.continue()
+      await (await response).finished()
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await expect(page.locator('#placeResults')).toBeEmpty()
+      await expect(page.locator('#place')).toHaveValue(change === 'query' ? 'Pune' : '')
+      await expect(page.locator('#district')).toHaveValue(change === 'query' ? '' : 'pune')
+    }
   })
 
   test('place search announces a district match without treating it as a village boundary', async ({ page }) => {
@@ -91,4 +156,36 @@ test('map bundle stays deferred until the map is near the viewport', async ({ pa
   expect(mapAssets).toEqual([])
   await page.locator('#alertMap').scrollIntoViewIfNeeded()
   await expect.poll(() => mapAssets.length).toBeGreaterThan(0)
+})
+
+test('bulletin shortcuts follow the district and clear one filter at a time', async ({ page }) => {
+  await page.goto('/?demo=1')
+  await page.locator('#demoReset').click()
+  const water = page.locator('[data-filter-key="situation-water"]')
+  await expect(water).toContainText('1')
+  await water.click()
+  await expect(page.locator('#kind')).toHaveValue('water')
+  await expect(water).toBeFocused()
+  await expect(page.locator('#feed article')).toHaveCount(1)
+  await page.locator('#district').selectOption('sindhudurg')
+  await expect(page.locator('#feed .empty')).toBeVisible()
+  await expect(water).toHaveCount(0)
+  await page.locator('#langBtn').click()
+  await page.locator('#applied [data-filter-key="kind"]').click()
+  await expect(page.locator('#district')).toHaveValue('sindhudurg')
+  await expect(page.locator('#feed article')).toHaveCount(1)
+  await page.locator('#applied [data-filter-key="district"]').click()
+  await expect(page.locator('#feed article')).toHaveCount(2)
+  await expect(page.locator('#applied button')).toHaveCount(0)
+  await expect(page.locator('#notifyBtn')).toBeDisabled()
+})
+
+test('an explicit district outside the previous region takes precedence', async ({ page }) => {
+  await page.goto('/?demo=1')
+  await page.locator('#demoReset').click()
+  await page.locator('#region').selectOption('konkan')
+  await page.locator('#district').selectOption('pune')
+  await expect(page.locator('#region')).toHaveValue('')
+  await expect(page.locator('#applied button')).toHaveCount(1)
+  await expect(page.locator('#feed')).toContainText('Marunji water service notice')
 })

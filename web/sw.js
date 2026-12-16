@@ -1,4 +1,4 @@
-const CACHE = 'mh-sachet-shell-v12'
+const CACHE = 'mh-sachet-shell-v13'
 const SHELL = [
   '/',
   '/index.html',
