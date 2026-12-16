@@ -59,6 +59,32 @@ test.describe('main alert flows', () => {
     await expect(source).toHaveAccessibleName(/opens in a new tab/i)
   })
 
+  test('metadata refresh selects the all option for removed filters and keeps valid ones', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.locator('#region').selectOption('konkan')
+    await page.locator('#kind').selectOption('water')
+    await page.locator('#weaClass').selectOption('WEATHER_ADVISORY')
+    await expect(page.locator('#feed article')).toHaveCount(0)
+
+    const meta = await (await page.request.get('/api/meta')).json()
+    await page.route('**/api/meta', route => route.fulfill({
+      json: {
+        ...meta,
+        situationKinds: meta.situationKinds.filter(row => row.id !== 'water'),
+        weaClasses: meta.weaClasses.filter(row => row.id !== 'WEATHER_ADVISORY'),
+      },
+    }))
+    await page.locator('#refreshBtn').click()
+    await expect(page.locator('#refreshBtn')).toBeEnabled()
+    await expect(page.locator('#region')).toHaveValue('konkan')
+    await expect(page.locator('#applied button')).toHaveCount(1)
+    await expect(page.locator('#feed')).toContainText('Sindhudurg road advisory')
+    expect(errors).toEqual([])
+    await expect(page.locator('#kind option:checked')).toHaveText('All situations')
+    await expect(page.locator('#weaClass option:checked')).toHaveText('All categories')
+  })
+
   test('refresh keeps the bulletin and the status control outside the live region', async ({ page }) => {
     await expect(page.locator('#connectionStatus')).toHaveAttribute('role', 'status')
     await expect(page.locator('#connectionStatus button')).toHaveCount(0)

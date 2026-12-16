@@ -298,9 +298,10 @@ function fillSelects() {
           : label(row),
       )
       option.value = row.id
+      // Leave the “All” option selected if a refresh removed the previous choice.
+      option.selected = row.id === selections[id]
       $(id).append(option)
     }
-    $(id).value = selections[id]
   }
 }
 function selectedAlerts() {
