@@ -11,7 +11,16 @@ const node = (tag, text, className) => {
 const query = new URLSearchParams(location.search)
 let demo = query.get('demo') === '1'
 let lang = 'en'
-let selected = METRO_STATIONS[0].id
+// Fragments keep the stop out of requests to the district feed.
+function bookmarkedStation() {
+  return METRO_STATIONS.find(row => location.hash === '#station=' + row.id)?.id ?? METRO_STATIONS[0].id
+}
+
+let selected = bookmarkedStation()
+window.addEventListener('hashchange', () => {
+  selected = bookmarkedStation()
+  render()
+})
 let snapshot = null
 let error = false
 let loading = false
@@ -33,7 +42,7 @@ function render() {
   $('metroLang').lang = tx('mr', 'en')
   $('metroLang').setAttribute('aria-label', tx('Switch language to मराठी', 'Switch language to English'))
   $('stationsTitle').textContent = tx('Your stop', 'तुमचे स्थानक')
-  $('stationHint').textContent = tx('Select a station. This is a station directory, not a live train map.', 'स्थानक निवडा. ही स्थानकांची यादी आहे; थेट रेल्वे नकाशा नाही.')
+  $('stationHint').textContent = tx('Select a station, then bookmark this page to return to it. This directory is not a live train map.', 'स्थानक निवडा आणि पुन्हा तेच स्थानक पाहण्यासाठी हे पान बुकमार्क करा. हा थेट रेल्वे नकाशा नाही.')
   $('metroAlertTitle').textContent = tx('Pune district bulletin', 'पुणे जिल्हा सूचना फलक')
   $('metroRefresh').textContent = tx('Refresh', 'पुन्हा तपासा')
   const station = METRO_STATIONS.find(row => row.id === selected)
@@ -121,9 +130,11 @@ for (const station of METRO_STATIONS) {
   button.type = 'button'; button.dataset.station = station.id
   button.setAttribute('aria-controls', 'metroAlerts')
   button.addEventListener('click', () => {
-    selected = station.id; render()
+    selected = station.id
+    if (location.hash !== '#station=' + selected) history.pushState(null, '', '#station=' + selected)
+    render()
     $('metroAlerts').focus({ preventScroll: true })
-    $('metroAlerts').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    $('metroAlerts').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' })
   })
   item.append(button); $('metroStations').append(item)
 }
