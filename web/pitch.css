@@ -553,6 +553,20 @@ h2 {
   .stats { grid-template-columns: 1fr 1fr; }
   .script { gap: 16px; }
 }
+@media (max-width: 560px) {
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pager {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .dots { flex-wrap: wrap; justify-content: center; }
+}
+
 @media print {
   body { display: block; background: white; color: black; }
   .mast, .controls, .pitch-safety { display: none; }
