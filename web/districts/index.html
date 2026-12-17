@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find a Maharashtra district by name, town or division in English or Marathi. Independent directory, without live alerts.">
+<link rel="canonical" href="/districts/">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Maharashtra district finder · Maharashtra Sachet</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./atlas.css">
+<script defer src="./finder.js"></script>
+</head>
+<body>
+<a class="skip" href="#directory" data-mr="जिल्हा यादीवर जा">Skip to districts</a>
+<div class="notice"><div class="wrap row">
+  <span data-mr="स्वतंत्र उपक्रम · येथे थेट सूचना नाहीत">Unofficial guide · No live alerts here</span>
+  <a href="tel:112"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-2 2A18 18 0 0 1 3 5q0-2 2-2Z"/></svg><span data-mr="धोका असल्यास ११२ वर कॉल करा">In immediate danger, call 112</span></a>
+</div></div>
+<header><div class="wrap row">
+  <a class="brand" href="/"><img width="43" height="43" src="./mark.svg" alt=""><span lang="en">Maharashtra <b>Civic Alerts</b></span></a>
+  <nav aria-label="Links" class="row">
+    <button type="button" id="locale" hidden lang="mr"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>मराठी</span></button>
+    <a class="relay" href="/"><span data-mr="थेट सूचना पहा">Open live relay</span> <span aria-hidden="true">↗</span></a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="main-title">
+    <div class="intro">
+      <p class="eyebrow"><i></i><span data-mr="महाराष्ट्र · ३६ जिल्हे · ६ विभाग">Maharashtra · 36 districts · 6 divisions</span></p>
+      <h1 id="main-title"><span data-mr="तुमचा जिल्हा">Find your</span> <em data-mr="शोधा">district.</em></h1>
+      <p class="lead" data-mr="जिल्ह्याचे नाव मराठी किंवा इंग्रजीत लिहा. स्थानिक निर्देशिकेत गाव किंवा शहराचे नाव इंग्रजीतही शोधता येते.">Search by district in English or Marathi, or type a town name in English. The directory runs on your device.</p>
+      <form role="search" hidden id="filters">
+        <label class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+          <span class="sr" data-mr="जिल्हा, ठिकाण किंवा एलजीडी क्रमांक शोधा">Search district, place or LGD code</span>
+          <input id="place" type="search" autocomplete="off" maxlength="90" placeholder="District, town or LGD code" enterkeyhint="search">
+        </label>
+        <div class="actions">
+          <label><span class="sr" data-mr="महसूल विभाग">Division</span><select id="division">
+            <option value="" data-mr="सर्व विभाग">All divisions</option>
+            <option value="Amravati" data-mr="अमरावती">Amravati</option>
+            <option value="Chhatrapati Sambhajinagar" data-mr="छत्रपती संभाजीनगर">Chhatrapati Sambhajinagar</option>
+            <option value="Konkan" data-mr="कोकण">Konkan</option>
+            <option value="Nagpur" data-mr="नागपूर">Nagpur</option>
+            <option value="Nashik" data-mr="नाशिक">Nashik</option>
+            <option value="Pune" data-mr="पुणे">Pune</option>
+          </select></label>
+          <button class="go" type="submit"><span data-mr="यादी पहा">View districts</span> <span aria-hidden="true">↓</span></button>
+        </div>
+        <div class="examples"><span data-mr="उदाहरणे">Try</span>
+          <button type="button" lang="en">Sawantwadi</button>
+          <button type="button" lang="mr">पुणे</button>
+          <button type="button" lang="en">Navi Mumbai</button>
+        </div>
+      </form>
+      <noscript><p>Browse the bilingual list below or use Find in page. <span lang="mr">खालील यादीत जिल्हा शोधा. येथे थेट सूचना उपलब्ध नाहीत. धोका असल्यास ११२ वर कॉल करा.</span></p></noscript>
+    </div>
+    <figure id="atlas" tabindex="-1">
+      <div class="plot">
+        <svg viewBox="0 0 620 438" role="img" aria-labelledby="map-description">
+          <title id="map-description" data-mr="महाराष्ट्रातील जिल्ह्यांची अंदाजे मध्यवर्ती ठिकाणे. हद्दी दर्शविलेल्या नाहीत.">Approximate district centres in Maharashtra. No boundaries shown.</title>
+          <defs>
+            <pattern id="grid" width="65" height="66" patternUnits="userSpaceOnUse" x="19" y="5">
+              <path d="M65 0H0V66" fill="none" stroke="#bdded4" opacity=".19"/>
+              <path d="M0 0h4M0 0v4" stroke="#b8ded0" opacity=".38"/>
+            </pattern>
+            <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#bce5cf" opacity=".16"/></pattern>
+            <path id="wave" d="M-150 298Q-32 251 35 315T83 540M298 539Q323 355 440 298T692 210"/>
+          </defs>
+          <rect width="620" height="438" fill="url(#grain)"/>
+          <rect width="620" height="438" fill="url(#grid)"/>
+          <g stroke="#70c7ae" fill="none" stroke-width=".9" opacity=".24">
+            <use href="#wave" transform="translate(0 -50)"/>
+            <use href="#wave" transform="translate(0 -40)"/>
+            <use href="#wave" transform="translate(0 -30)"/>
+            <use href="#wave" transform="translate(0 -20)"/>
+            <use href="#wave" transform="translate(0 -10)"/>
+            <use href="#wave" transform="translate(0 0)"/>
+            <use href="#wave" transform="translate(0 10)"/>
+            <use href="#wave" transform="translate(0 20)"/>
+            <use href="#wave" transform="translate(0 30)"/>
+            <use href="#wave" transform="translate(0 40)"/>
+            <use href="#wave" transform="translate(0 50)"/>
+            <use href="#wave" transform="translate(0 60)"/>
+            <use href="#wave" transform="translate(0 70)"/>
+            <use href="#wave" transform="translate(0 80)"/>
+            <use href="#wave" transform="translate(0 90)"/>
+            <use href="#wave" transform="translate(0 100)"/>
+            <use href="#wave" transform="translate(0 110)"/>
+          </g>
+          <g transform="translate(526 337)" fill="#fff9e6" font-family="Georgia,serif" text-anchor="middle">
+            <circle r="40" stroke="#89b4a7" stroke-width="1" fill="#143f40"/>
+            <circle r="35" fill="none" stroke="#a4c9be" stroke-width="2" stroke-dasharray="1 4.5"/>
+            <path d="M0-32 8-7 30 0 7 7 0 32-7 7-30 0-8-7Z"/>
+            <path d="M0-32 8-7 0 0ZM0 32-7 7 0 0ZM-30 0-8-7 0 0ZM30 0 7 7 0 0Z" fill="#e28e51"/>
+            <circle r="3" fill="#183a3a"/>
+            <text y="-49" font-size="17">N</text>
+          </g>
+          <g class="centres">
+            <g data-point="ahilyanagar" transform="translate(198 198)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="akola" transform="translate(344 91)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="amravati" transform="translate(393 76)"><circle r="8"/><circle r="4"/><text x="-3" y="-20" text-anchor="middle" data-mr="अमरावती">Amravati</text></g>
+            <g data-point="beed" transform="translate(263 204)"><circle r="8"/><circle r="4"/><text x="10" y="6" text-anchor="start" data-mr="बीड">Beed</text></g>
+            <g data-point="bhandara" transform="translate(517 60)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="buldhana" transform="translate(291 103)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="chandrapur" transform="translate(494 140)"><circle r="8"/><circle r="4"/><text x="0" y="28" text-anchor="middle" data-mr="चंद्रपूर">Chandrapur</text></g>
+            <g data-point="chhatrapati-sambhajinagar" transform="translate(236 146)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="dharashiv" transform="translate(282 257)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="dhule" transform="translate(199 78)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="gadchiroli" transform="translate(539 126)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="gondia" transform="translate(552 42)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="hingoli" transform="translate(354 156)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="jalgaon" transform="translate(250 71)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="jalna" transform="translate(271 148)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="kolhapur" transform="translate(165 355)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="latur" transform="translate(317 243)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="mumbai-city" transform="translate(73 206)"><circle r="8"/><circle r="4"/><text x="8" y="24" text-anchor="middle" data-mr="मुंबई शहर">Mumbai City</text></g>
+            <g data-point="mumbai-suburban" transform="translate(74 192)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="nagpur" transform="translate(480 62)"><circle r="8"/><circle r="4"/><text x="0" y="-17" text-anchor="middle" data-mr="नागपूर">Nagpur</text></g>
+            <g data-point="nanded" transform="translate(365 194)"><circle r="8"/><circle r="4"/><text x="12" y="5" text-anchor="start" data-mr="नांदेड">Nanded</text></g>
+            <g data-point="nandurbar" transform="translate(165 47)"><circle r="8"/><circle r="4"/><text x="-13" y="-12" text-anchor="end" data-mr="नंदुरबार">Nandurbar</text></g>
+            <g data-point="nashik" transform="translate(135 138)"><circle r="8"/><circle r="4"/><text x="11" y="-9" text-anchor="start" data-mr="नाशिक">Nashik</text></g>
+            <g data-point="palghar" transform="translate(69 157)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="parbhani" transform="translate(330 186)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="pune" transform="translate(140 235)"><circle r="8"/><circle r="4"/><text x="11" y="7" text-anchor="start" data-mr="पुणे">Pune</text></g>
+            <g data-point="raigad" transform="translate(96 253)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="ratnagiri" transform="translate(104 336)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="sangli" transform="translate(186 346)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="satara" transform="translate(150 291)"><circle r="8"/><circle r="4"/><text x="12" y="7" text-anchor="start" data-mr="सातारा">Satara</text></g>
+            <g data-point="sindhudurg" transform="translate(137 390)"><circle r="8"/><circle r="4"/><text x="12" y="4" text-anchor="start" data-mr="सिंधुदुर्ग">Sindhudurg</text></g>
+            <g data-point="solapur" transform="translate(273 292)"><circle r="8"/><circle r="4"/><text x="10" y="6" text-anchor="start" data-mr="सोलापूर">Solapur</text></g>
+            <g data-point="thane" transform="translate(82 190)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="wardha" transform="translate(448 88)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="washim" transform="translate(352 130)"><circle r="8"/><circle r="4"/></g>
+            <g data-point="yavatmal" transform="translate(417 112)"><circle r="8"/><circle r="4"/></g>
+          </g>
+        </svg>
+      </div>
+      <figcaption><span class="legend" data-mr="अंदाजे जिल्हा केंद्रे">Approximate district centres</span><span id="map-count">36 / 36</span></figcaption>
+    </figure>
+  </section>
+  <section id="directory" tabindex="-1" aria-labelledby="count">
+    <div class="row directory-head">
+      <h2 id="count" aria-live="polite" aria-atomic="true">36 districts <span lang="mr">· ३६ जिल्हे</span></h2>
+      <button id="reset" hidden type="button"><span aria-hidden="true">↺</span> <span data-mr="सर्व दाखवा">Show all</span></button>
+    </div>
+    <p class="help" data-mr="विभाग आणि निवडक ठिकाणे पाहण्यासाठी जिल्हा उघडा. ही सर्व गावांची किंवा प्रभागांची संपूर्ण यादी नाही.">Open a district for its division and listed places. The directory covers selected names only, without village or ward boundaries.</p>
+    <div id="empty" hidden><p data-mr="दुसरे नाव वापरा किंवा विभागाचा पर्याय बदला.">Try another spelling or change the division filter.</p></div>
+    <div class="directory-grid">
+      <details id="ahilyanagar" data-division="Nashik" data-code="466">
+        <summary>
+          <span class="names"><strong lang="en">Ahilyanagar</strong><span lang="mr">अहिल्यानगर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नाशिक विभाग">Nashik division</b><span>LGD 466</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Ahmednagar · Ahmed Nagar</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Shirdi · Sangamner · Kopargaon · Shrirampur · Rahuri · Newasa · Shevgaon · Pathardi · Karjat Ahmednagar · Jamkhed · Parner · Akole · Bhandardara · Wilson Dam · Loni</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="akola" data-division="Amravati" data-code="467">
+        <summary>
+          <span class="names"><strong lang="en">Akola</strong><span lang="mr">अकोला</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="अमरावती विभाग">Amravati division</b><span>LGD 467</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Akot · Balapur · Patur · Murtizapur · Telhara · Barshitakli</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="amravati" data-division="Amravati" data-code="468">
+        <summary>
+          <span class="names"><strong lang="en">Amravati</strong><span lang="mr">अमरावती</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="अमरावती विभाग">Amravati division</b><span>LGD 468</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Achalpur · Warud · Morshi · Daryapur · Anjangaon · Chandur Bazar · Dharni · Chikhaldara · Melghat</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="beed" data-division="Chhatrapati Sambhajinagar" data-code="470">
+        <summary>
+          <span class="names"><strong lang="en">Beed</strong><span lang="mr">बीड</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 470</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Bhir · Bid</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Georai · Parli · Ambajogai · Majalgaon · Kaij · Wadwani · Dharrur</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="bhandara" data-division="Nagpur" data-code="471">
+        <summary>
+          <span class="names"><strong lang="en">Bhandara</strong><span lang="mr">भंडारा</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नागपूर विभाग">Nagpur division</b><span>LGD 471</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Tumsar · Pauni · Mohadi · Lakhandur · Sakoli</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="buldhana" data-division="Amravati" data-code="472">
+        <summary>
+          <span class="names"><strong lang="en">Buldhana</strong><span lang="mr">बुलढाणा</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="अमरावती विभाग">Amravati division</b><span>LGD 472</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Buldana</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Khamgaon · Malkapur · Shetgaon · Chikhli · Mehkar · Jalgaon Jamod · Lonar · Sindkhed Raja</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="chandrapur" data-division="Nagpur" data-code="473">
+        <summary>
+          <span class="names"><strong lang="en">Chandrapur</strong><span lang="mr">चंद्रपूर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नागपूर विभाग">Nagpur division</b><span>LGD 473</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Ballarpur · Warora · Bhadravati · Rajura · Mul · Saoli · Gondpimpri · MIDC Chandrapur</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="chhatrapati-sambhajinagar" data-division="Chhatrapati Sambhajinagar" data-code="469">
+        <summary>
+          <span class="names"><strong lang="en">Chhatrapati Sambhajinagar</strong><span lang="mr">छत्रपती संभाजीनगर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 469</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Aurangabad · Sambhajinagar · Chh Sambhajinagar</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Paithan · Vaijapur · Gangapur · Sillod · Khultabad · Phulambri · Soegaon · Jayakwadi · Chikalthana · Waluj · CIDCO Aurangabad</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="dharashiv" data-division="Chhatrapati Sambhajinagar" data-code="488">
+        <summary>
+          <span class="names"><strong lang="en">Dharashiv</strong><span lang="mr">धाराशिव</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 488</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Osmanabad</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Tuljapur · Umarga · Bhum · Kalamb · Paranda · Lohara · Washi</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="dhule" data-division="Nashik" data-code="474">
+        <summary>
+          <span class="names"><strong lang="en">Dhule</strong><span lang="mr">धुळे</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नाशिक विभाग">Nashik division</b><span>LGD 474</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Shirpur · Sakri · Shindkheda · Nizampur</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="gadchiroli" data-division="Nagpur" data-code="475">
+        <summary>
+          <span class="names"><strong lang="en">Gadchiroli</strong><span lang="mr">गडचिरोली</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नागपूर विभाग">Nagpur division</b><span>LGD 475</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Aheri · Chamorshi · Dhanora · Etapalli · Kurkheda · Sironcha · Bhamragad</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="gondia" data-division="Nagpur" data-code="476">
+        <summary>
+          <span class="names"><strong lang="en">Gondia</strong><span lang="mr">गोंदिया</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नागपूर विभाग">Nagpur division</b><span>LGD 476</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Gondiya</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Tirora · Goregaon · Amgaon · Salekasa · Deori · Sadak Arjuni · Arjuni Morgaon</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="hingoli" data-division="Chhatrapati Sambhajinagar" data-code="477">
+        <summary>
+          <span class="names"><strong lang="en">Hingoli</strong><span lang="mr">हिंगोली</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 477</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Kalamnuri · Sengaon · Basmath · Aundha</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="jalgaon" data-division="Nashik" data-code="478">
+        <summary>
+          <span class="names"><strong lang="en">Jalgaon</strong><span lang="mr">जळगाव</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नाशिक विभाग">Nashik division</b><span>LGD 478</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Bhusawal · Chopda · Pachora · Chalisgaon · Yawal · Raver · Jamner · Erandol · Amalner · Muktainagar</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="jalna" data-division="Chhatrapati Sambhajinagar" data-code="479">
+        <summary>
+          <span class="names"><strong lang="en">Jalna</strong><span lang="mr">जालना</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 479</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Bhokardan · Jafrabad · Ambad · Badnapur · Ghansawangi · Mantha · Partur</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="kolhapur" data-division="Pune" data-code="480">
+        <summary>
+          <span class="names"><strong lang="en">Kolhapur</strong><span lang="mr">कोल्हापूर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="पुणे विभाग">Pune division</b><span>LGD 480</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Ichalkaranji · Kagal · Hatkanangale · Shirol · Panhala · Radhanagari · Bhudargad · Gadhinglaj · Ajara · Chandgad · Gaganbawada · Karvir</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="latur" data-division="Chhatrapati Sambhajinagar" data-code="481">
+        <summary>
+          <span class="names"><strong lang="en">Latur</strong><span lang="mr">लातूर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 481</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Udgir · Ahmadpur · Nilanga · Ausa · Chakur · Renapur · Shirur Anantpal · Deoni</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="mumbai-city" data-division="Konkan" data-code="482">
+        <summary>
+          <span class="names"><strong lang="en">Mumbai City</strong><span lang="mr">मुंबई शहर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 482</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Mumbai · Bombay · Brihanmumbai · BMC · Greater Mumbai</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Colaba · Fort · Girgaon · Byculla · Parel · Worli · Dadar · Matunga · Sion · Wadala · Dharavi · CST · South Mumbai</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="mumbai-suburban" data-division="Konkan" data-code="483">
+        <summary>
+          <span class="names"><strong lang="en">Mumbai Suburban</strong><span lang="mr">मुंबई उपनगर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 483</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Mumbai · Bombay · Brihanmumbai · Greater Mumbai · Suburban Mumbai</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Andheri · Bandra · Khar · Santacruz · Vile Parle · Jogeshwari · Goregaon · Malad · Kandivali · Borivali · Dahisar · Kurla · Ghatkopar · Vikhroli · Bhandup · Mulund · Chembur · Govandi · Mankhurd · Trombay · Powai · Juhu</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="nagpur" data-division="Nagpur" data-code="484">
+        <summary>
+          <span class="names"><strong lang="en">Nagpur</strong><span lang="mr">नागपूर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नागपूर विभाग">Nagpur division</b><span>LGD 484</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Kamptee · Hingna · Umred · Katol · Narkhed · Parseoni · Ramtek · Saoner · Mouda · Kalmeshwar · MIHAN · Butibori</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="nanded" data-division="Chhatrapati Sambhajinagar" data-code="485">
+        <summary>
+          <span class="names"><strong lang="en">Nanded</strong><span lang="mr">नांदेड</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 485</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Nanded Waghala · Kinwat · Hadgaon · Bhokar · Biloli · Mukhed · Degloor · Kandhar · Naigaon · Mudkhed · Himayatnagar</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="nandurbar" data-division="Nashik" data-code="486">
+        <summary>
+          <span class="names"><strong lang="en">Nandurbar</strong><span lang="mr">नंदुरबार</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नाशिक विभाग">Nashik division</b><span>LGD 486</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Shahada · Taloda · Akkalkuwa · Akkalakuwa · Dhadgaon · Navapur · Dhanora Nandurbar</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="nashik" data-division="Nashik" data-code="487">
+        <summary>
+          <span class="names"><strong lang="en">Nashik</strong><span lang="mr">नाशिक</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नाशिक विभाग">Nashik division</b><span>LGD 487</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Nasik</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Malegaon · Igatpuri · Sinnar · Niphad · Yeola · Nandgaon · Satana · Kalwan · Dindori · Trimbak · Devlali · Manmad · Vaitarna</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="palghar" data-division="Konkan" data-code="665">
+        <summary>
+          <span class="names"><strong lang="en">Palghar</strong><span lang="mr">पालघर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 665</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Vasai · Virar · Nalasopara · Dahanu · Talasari · Jawhar · Mokhada · Wada · Vikramgad · Boisar · Tarapur · Vasai Virar</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="parbhani" data-division="Chhatrapati Sambhajinagar" data-code="489">
+        <summary>
+          <span class="names"><strong lang="en">Parbhani</strong><span lang="mr">परभणी</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="छत्रपती संभाजीनगर विभाग">Chhatrapati Sambhajinagar division</b><span>LGD 489</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Gangakhed · Pathri · Jintur · Selu · Manwat · Sonpeth · Palam · Purna</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="pune" data-division="Pune" data-code="490">
+        <summary>
+          <span class="names"><strong lang="en">Pune</strong><span lang="mr">पुणे</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="पुणे विभाग">Pune division</b><span>LGD 490</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Pimpri · Chinchwad · PCMC · Pimpri Chinchwad · Hadapsar · Hinjewadi · Lonavala · Lonavla · Talegaon · Baramati · Indapur · Daund · Shirur · Junnar · Ambegaon · Khed Pune · Mulshi · Marunji · Velhe · Bhor · Purandar · Saswad · Khadakwasla · Pawna · Lavasa</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="raigad" data-division="Konkan" data-code="491">
+        <summary>
+          <span class="names"><strong lang="en">Raigad</strong><span lang="mr">रायगड</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 491</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Alibag · Alibaug · Pen · Panvel · Uran · Karjat · Khalapur · Mahad · Roha · Murud · Shrivardhan · Mangaon · Poladpur · Sudhagad · Tala · Mhasla · Khopoli · Kharghar · Kamothe · Ulwe · Dronagiri · JNPT · Navi Mumbai</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="ratnagiri" data-division="Konkan" data-code="492">
+        <summary>
+          <span class="names"><strong lang="en">Ratnagiri</strong><span lang="mr">रत्नागिरी</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 492</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Chiplun · Dapoli · Guhagar · Rajapur · Lanja · Mandangad · Khed Ratnagiri · Sangameshwar · Ratnagiri City · Ganpatipule · Harne</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="sangli" data-division="Pune" data-code="493">
+        <summary>
+          <span class="names"><strong lang="en">Sangli</strong><span lang="mr">सांगली</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="पुणे विभाग">Pune division</b><span>LGD 493</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Miraj · Kupwad · Sangli Miraj · Tasgaon · Kavathe Mahankal · Jat · Atpadi · Khanapur · Palus · Walwa · Shirala · Kadegaon · Vita</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="satara" data-division="Pune" data-code="494">
+        <summary>
+          <span class="names"><strong lang="en">Satara</strong><span lang="mr">सातारा</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="पुणे विभाग">Pune division</b><span>LGD 494</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Karad · Wai · Mahabaleshwar · Panchgani · Phaltan · Koregaon · Khatav · Man Satara · Khandala Satara · Patan Satara · Jaoli · Koyna · Koynanagar</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="sindhudurg" data-division="Konkan" data-code="495">
+        <summary>
+          <span class="names"><strong lang="en">Sindhudurg</strong><span lang="mr">सिंधुदुर्ग</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 495</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Sawantwadi · Vengurla · Kudal · Kankavli · Malvan · Malwan · Devgad · Dodamarg · Vaibhavwadi · Kankavali · Tillari · Amboli · Vengurla Creek · Terekhol · Aronda</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="solapur" data-division="Pune" data-code="496">
+        <summary>
+          <span class="names"><strong lang="en">Solapur</strong><span lang="mr">सोलापूर</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="पुणे विभाग">Pune division</b><span>LGD 496</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Sholapur</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Pandharpur · Barshi · Akkalkot · Karmala · Madha · Mohol · Mangalvedha · Sangola · Malshiras · Ujani</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="thane" data-division="Konkan" data-code="497">
+        <summary>
+          <span class="names"><strong lang="en">Thane</strong><span lang="mr">ठाणे</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="कोकण विभाग">Konkan division</b><span>LGD 497</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Kalyan · Dombivli · Dombivali · Kalyan Dombivli · Ulhasnagar · Ambarnath · Ambernath · Badlapur · Bhiwandi · Mira · Bhayandar · Mira Bhayandar · Murbad · Shahapur · Navi Mumbai · Vashi · Nerul · Belapur · Sanpada · Airoli · Ghansoli · Kopar Khairane · Thane City · Bhatsa · Tansa</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="wardha" data-division="Nagpur" data-code="498">
+        <summary>
+          <span class="names"><strong lang="en">Wardha</strong><span lang="mr">वर्धा</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="नागपूर विभाग">Nagpur division</b><span>LGD 498</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Hinganghat · Deoli · Arvi · Ashti · Samudrapur · Seloo · Pulgaon</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="washim" data-division="Amravati" data-code="499">
+        <summary>
+          <span class="names"><strong lang="en">Washim</strong><span lang="mr">वाशिम</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="अमरावती विभाग">Amravati division</b><span>LGD 499</span></div>
+
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Karanja · Mangrulpir · Risod · Malegaon Washim · Manora</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+      <details id="yavatmal" data-division="Amravati" data-code="500">
+        <summary>
+          <span class="names"><strong lang="en">Yavatmal</strong><span lang="mr">यवतमाळ</span></span>
+          <span class="plus" aria-hidden="true"></span>
+        </summary>
+        <div class="profile">
+          <div class="row"><b data-mr="अमरावती विभाग">Amravati division</b><span>LGD 500</span></div>
+          <p><b data-mr="इतर नावे">Other names</b><span class="terms" lang="en">Yeotmal</span></p>
+          <p><b data-mr="निवडक ठिकाणे">Selected places</b><span class="terms" lang="en">Pusad · Wani · Darwha · Digras · Ghatanji · Kelapur · Pandharkawada · Umarhed · Ralegaon · Maregaon</span></p>
+          <button type="button" hidden data-mr="नकाशावर पहा ↑">Locate on chart ↑</button>
+        </div>
+      </details>
+    </div>
+  </section>
+  <aside>
+    <div>
+      <h2 data-mr="सार्वजनिक सूचना शोधत आहात?">Looking for public alerts?</h2>
+      <p data-mr="थेट सूचना सेवेत तुमचा जिल्हा निवडा. ही स्वतंत्र सेवा आहे. ही सरकारी अथवा आपत्कालीन सेवा नाही. सूचना नसणे, जुन्या असणे किंवा सेवा बंद असणे म्हणजे धोका टळला असे नाही.">Choose your district on the live relay. This independent project is separate from government and emergency services. An empty, stale or unavailable feed is never an all-clear.</p>
+    </div>
+    <div class="links">
+      <a class="relay" href="/"><span data-mr="थेट सूचना पहा">Open live relay</span> ↗</a>
+      <a href="/?demo=1"><span data-mr="नमुना माहिती पहा">Open demo · Sample data</span> ↗</a>
+    </div>
+  </aside>
+</main>
+<footer class="wrap row">
+  <span data-mr="महाराष्ट्र सचेत · स्वतंत्र जिल्हा निर्देशिका">Maharashtra Sachet · Independent district directory</span>
+  <a href="https://github.com/mangeshraut712/maharashtra-sachet"><span data-mr="GitHub वर स्रोत पहा">Source on GitHub</span> ↗</a>
+</footer>
+</body>
+</html>

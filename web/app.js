@@ -56,7 +56,7 @@ const MR = {
   brandSub: 'स्वतंत्र सार्वजनिक माहिती संकेतस्थळ',
   openDemo: 'नमुना सूचना फलक पाहा ↗',
   showFeed: 'सूचना फलक पाहा ↓',
-  districtDirectory: '३६ जिल्हे',
+  districtDirectory: 'जिल्हा शोधा',
   mobility: 'पुणे मेट्रो',
   explainerNav: 'सूचना समजून घ्या',
   alertsNav: 'सूचना',
