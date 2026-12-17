@@ -8,6 +8,8 @@ Independent English/Marathi hub for official Maharashtra public alerts, district
 
 **Metro Hackathon pitch:** [live slides](https://maharashtra-sachet.mangeshraut712.workers.dev/pitch) · [60-second script](https://maharashtra-sachet.mangeshraut712.workers.dev/pitch#s3)
 
+[Reading alerts](docs/HOW-TO.md) · [Coverage](docs/COVERAGE.md) · [Operations](docs/OPERATIONS.md)
+
 ## Hackathon demo
 
 **DevDay Exchange Community Metro Hackathon Pune · Codex Dayline · Civic + Urban Mobility.** Metro Sachet adds a Vanaz ↔ Ramwadi ride view to the civic relay. This corridor is Pune Metro's **Line 2 / Aqua Line** ([official route reference](https://www.punemetrorail.org/download/Pune_Metro_AquaLine.pdf)). Its 16 stations all map to **Pune district**, with `district-alias` precision only. A district notice does not establish an incident at any station, a train delay, or a safe route.

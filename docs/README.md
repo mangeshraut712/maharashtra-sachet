@@ -1,5 +1,7 @@
 # Documentation map
 
+[Reading alerts](HOW-TO.md) · [Coverage](COVERAGE.md) · [Operations](OPERATIONS.md)
+
 Start here if you are choosing a file. Dated plans and old verification notes live under [history](history/README.md).
 
 | Doc | Use it for |
