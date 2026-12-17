@@ -117,7 +117,8 @@ export async function sachetGet(url, options = {}) {
     cookie,
     referer: 'https://sachet.ndma.gov.in/',
     accept: 'application/xml,text/xml,application/rss+xml',
-    expectedContentTypes: ['application/xml', 'text/xml', 'application/rss+xml'],
+    expectedContentTypes: ['application/xml', 'text/xml', 'application/rss+xml',
+      ...(options.allowRenderedIndex ? ['text/html'] : [])],
     headers: { 'accept-language': 'en-IN,en;q=0.9', ...options.headers },
   })
   const withCookie = { ...result, cookie }

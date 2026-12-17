@@ -378,3 +378,27 @@ test('a Cancel with no source still retires the original alert', () => {
   const cancel = { ...unsourced, id: 'two', msgType: 'Cancel', references: [{ sender: 'agency', identifier: 'one', sent: base.sent }] }
   assert.deepEqual(mergeAlerts([[unsourced, cancel]], { now }), [])
 })
+
+test('rendered Maharashtra index uses only linked CAP XML as the source of alert data', async () => {
+  const feed = 'https://sachet.ndma.gov.in/cap_public_website/rss/rss_maharashtra.xml'
+  const link = 'https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=12345'
+  const index = row => `<html><a href="${feed}">Maharashtra: CAP Disaster Alert Feeds</a><dl>${row}</dl></html>`
+  const row = `<dd>\n<a href="${link}">Ignore this text</a>\n</dd>`
+  const html = body => new Response(body, { headers: { 'content-type': 'text/html;charset=UTF-8' } })
+  const calls = []
+  const fetch = async url => {
+    calls.push(String(url))
+    if (String(url) === feed) return html(index(row))
+    return new Response(cap(info('en', 'Verified XML')), { headers: { 'content-type': 'text/xml' } })
+  }
+  const { alerts } = await collectSachet({ fetch, now })
+  assert.deepEqual(calls, [feed, link])
+  assert.equal(alerts.length, 1)
+  assert.equal(alerts[0].id, 'one')
+  assert.doesNotMatch(JSON.stringify(alerts), /Ignore this text/)
+  for (const body of ['<html>Unavailable</html>', index(''), index(row + row),
+    index(row + row.replace(link, 'https://example.org/')), index(row).slice(0, -4)]) {
+    await assert.rejects(collectSachet({ fetch: async () => html(body), now }), /Invalid rendered SACHET index/)
+  }
+  await assert.rejects(collectSachet({ fetch: async () => html(index(row)), now }), /Unexpected upstream content type/)
+})

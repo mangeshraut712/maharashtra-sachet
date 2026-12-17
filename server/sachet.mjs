@@ -145,6 +145,27 @@ export function parseCapAlert(xml, meta = {}) {
   return base
 }
 
+// NDMA also serves its RSS as a rendered list. Only use it to locate
+// individual XML documents. Never take alert text or dates from the HTML.
+function feedItems(response) {
+  const type = response.headers.get('content-type').split(';')[0].trim().toLowerCase()
+  if (type !== 'text/html') {
+    const feed = parseXml(response.text)
+    if (!feed.rss?.channel) throw new Error('Invalid SACHET RSS schema')
+    return asArray(feed.rss.channel.item)
+  }
+
+  const html = response.text.trim()
+  const invalid = () => { throw new Error('Invalid rendered SACHET index') }
+  if (!html.includes(`<a href="${RSS}">Maharashtra: CAP Disaster Alert Feeds</a>`) ||
+      !html.endsWith('</html>') || !html.includes('</dl>')) invalid()
+  const rows = [...html.matchAll(/<dd>\s*<a href="(https:\/\/sachet\.ndma\.gov\.in\/cap_public_website\/FetchXMLFile\?identifier=\d{1,32})">[^<]*<\/a>\s*<\/dd>/g)]
+  if (!rows.length || rows.length !== (html.match(/<dd\b/gi) || []).length ||
+      rows.length + 1 !== (html.match(/<a\b/gi) || []).length ||
+      new Set(rows.map(row => row[1])).size !== rows.length) invalid()
+  return rows.map(([, link]) => ({ link }))
+}
+
 export async function collectSachet(options = {}) {
   const now = options.now ?? Date.now()
   const deadline = AbortSignal.timeout(25_000)
@@ -157,14 +178,12 @@ export async function collectSachet(options = {}) {
     return (options.fetch || globalThis.fetch)(...args)
   }
   const session = { ...options, fetch, signal, cookie: '' }
-  const rss = await sachetGet(RSS, session)
+  const rss = await sachetGet(RSS, { ...session, allowRenderedIndex: true })
   session.cookie = rss.cookie || ''
   if (rss.status === 304) throw new Error('Unexpected SACHET 304 without retained snapshot')
   if (!rss.ok) throw new Error(`SACHET RSS HTTP ${rss.status}`)
 
-  const feed = parseXml(rss.text)
-  if (!feed.rss?.channel) throw new Error('Invalid SACHET RSS schema')
-  const items = asArray(feed.rss?.channel?.item)
+  const items = feedItems(rss)
   if (items.length > maxRequests - requestCount) { const error = new Error('SACHET feed exceeds upstream request budget'); error.code = 'SOURCE_BUDGET_EXCEEDED'; throw error }
   const cache = {}
   async function cachedXml(url) {
