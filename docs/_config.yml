@@ -1,0 +1,6 @@
+# Only the forwarding page belongs on Pages. Keep project notes on GitHub.
+exclude:
+  - "*.md"
+  - history
+  - screenshots
+  - superpowers

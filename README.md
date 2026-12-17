@@ -191,3 +191,7 @@ Playwright regressions remain. The lockfile pins the tested dependencies.
 
 The historical checks above describe their recorded dates. Check the live source
 status before relying on the current bulletin.
+
+### District finder
+
+[Search all 36 districts in English or Marathi](https://maharashtra-sachet.mangeshraut712.workers.dev/districts/). The guide lives in `web/districts/` alongside the live bulletin. The old GitHub Pages address forwards to this guide through `docs/index.html`. The historical `gh-pages` branch is no longer the source to edit.
