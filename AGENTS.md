@@ -14,3 +14,7 @@ Grok Bot and Cursor use the same contract: [`.cursor/skills/pr-setup/SKILL.md`](
 - Do not babysit when the pull request opens. Do not merge unless the user asked to ship, land, or merge.
 
 Human map, including the Grok Bot rule to paste into Settings: [docs/pr-setup.md](docs/pr-setup.md).
+
+## Repository documentation
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for the documentation map and shared maintenance rules. Keep the project-specific instructions above in force.

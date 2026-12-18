@@ -97,3 +97,7 @@ Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do 
 ## License
 
 Contributions are accepted under the [MIT License](LICENSE). Government feed text remains attributed to its issuer.
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.

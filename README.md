@@ -197,3 +197,5 @@ status before relying on the current bulletin.
 ### District finder
 
 [Search all 36 districts in English or Marathi](https://maharashtra-sachet.mangeshraut712.workers.dev/districts/). The guide lives in `web/districts/` alongside the live bulletin. The old GitHub Pages address forwards to this guide through `docs/index.html`. The historical `gh-pages` branch is no longer the source to edit.
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
