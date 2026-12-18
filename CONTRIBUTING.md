@@ -71,7 +71,7 @@ Use the templates under `.github/ISSUE_TEMPLATE`:
 - **Docs** — CONTRIBUTING, architecture, forking, README accuracy.
 - **Collector or region pack** — source, district/LGD, or fork geography.
 
-Questions and fork coordination can go to [GitHub Discussions](https://github.com/mangeshraut712/maharashtra-sachet/discussions) when that forum is enabled; do not file “make this official” requests.
+Questions and fork coordination belong in [GitHub Issues](https://github.com/mangeshraut712/maharashtra-sachet/issues). Please avoid requests to make this project official.
 
 Suggested issue labels (maintainers: create them on GitHub if missing):
 
