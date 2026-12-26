@@ -21,7 +21,7 @@ This is an independent relay of public official feeds. It does not dispatch help
    ![Source health: SACHET checked, CWC and CPCB not connected](screenshots/desktop-source-health.png)
 
 7. **Open Citizen services** for weather, fire, health, transport, water, power and other official portals. Coverage details say whether a live feed is connected.
-8. **Switch language** with मराठी / English. District names stay searchable in both.
+8. **Switch language** with मराठी / English. District names stay searchable in both. Switching languages keeps the current search results and any district you picked. You do not need to search again.
 
    ![Marathi interface](screenshots/desktop-marathi.png)
 

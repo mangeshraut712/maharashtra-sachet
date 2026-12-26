@@ -1136,57 +1136,19 @@ async function refresh() {
   }
 }
 let searchSequence = 0
-function placeMessage(message, invalid = false) {
-  const status = node('p', message, 'hint')
+// Keep the current search in memory so changing language never resubmits a place.
+let placeView = null
+function placeMessage(en, mr, { invalid = false, places = [] } = {}) {
+  placeView = { en, mr, invalid, places }
+  renderPlaceSearch()
+}
+function renderPlaceSearch() {
+  if (!placeView) return
+  const { en, mr, invalid, places } = placeView
+  const status = node('p', tx(en, mr), 'hint')
   status.id = 'placeStatus'
   $('placeResults').replaceChildren(status)
-  $('place').setAttribute('aria-describedby', 'placeNote placeStatus')
-  if (invalid) $('place').setAttribute('aria-invalid', 'true')
-  else $('place').removeAttribute('aria-invalid')
-}
-function clearPlaceResults() {
-  $('placeResults').replaceChildren()
-  $('place').setAttribute('aria-describedby', 'placeNote')
-  $('place').removeAttribute('aria-invalid')
-}
-function invalidatePlaceSearch() {
-  searchSequence++
-  clearPlaceResults()
-}
-function resetPlaceSearch() {
-  $('place').value = ''
-  invalidatePlaceSearch()
-}
-$('place').addEventListener('input', invalidatePlaceSearch)
-$('locationForm').addEventListener('submit', async (event) => {
-  event.preventDefault()
-  const query = $('place').value.trim()
-  const sequence = ++searchSequence
-  if (query.length < 2) {
-    placeMessage(tx('Enter at least two characters.', 'किमान दोन अक्षरे लिहा.'), true)
-    return
-  }
-  placeMessage(tx('Finding district matches…', 'जिल्हे शोधत आहोत…'))
-  try {
-    const body = await request(
-      `/api/locations?${new URLSearchParams({ q: query })}`,
-    )
-    if (sequence !== searchSequence) return
-    const places = body.locations || []
-    const status = node(
-      'p',
-      places.length
-        ? tx(
-            `${places.length} district matches. Exact village and ward coverage is not verified.`,
-            `${places.length} जिल्हा जुळण्या. अचूक गाव व प्रभाग व्याप्ती सत्यापित नाही.`,
-          )
-        : tx(
-            'No verified place match. Select a district above; this is not a complete village directory.',
-            'ठिकाणाची जुळणी नाही. वरील जिल्हा निवडा; ही सर्व गावांची निर्देशिका नाही.',
-          ),
-      'hint',
-    )
-    status.id = 'placeStatus'
+  if (places.length) {
     const list = document.createElement('ul')
     for (const place of places) {
       const item = document.createElement('li')
@@ -1199,31 +1161,72 @@ $('locationForm').addEventListener('submit', async (event) => {
         $('district').value = place.districtId
         $('region').value = ''
         placeMessage(
-          `${place.name}: ${tx('district-level match; exact village/ward coverage is not verified.', 'जिल्हा स्तरावरील जुळणी; अचूक गाव/प्रभाग व्याप्ती सत्यापित नाही.')}`,
+          `${place.name}: district-level match; exact village/ward coverage is not verified.`,
+          `${place.name}: जिल्हा स्तरावरील जुळणी; अचूक गाव/प्रभाग व्याप्ती सत्यापित नाही.`,
         )
         render()
       })
       item.append(button)
       list.append(item)
     }
-    $('placeResults').replaceChildren(status, ...(places.length ? [list] : []))
-    $('place').setAttribute('aria-describedby', 'placeNote placeStatus')
-    $('place').removeAttribute('aria-invalid')
+    $('placeResults').append(list)
+  }
+  $('place').setAttribute('aria-describedby', 'placeNote placeStatus')
+  if (invalid) $('place').setAttribute('aria-invalid', 'true')
+  else $('place').removeAttribute('aria-invalid')
+}
+function invalidatePlaceSearch() {
+  searchSequence++
+  placeView = null
+  $('placeResults').replaceChildren()
+  $('place').setAttribute('aria-describedby', 'placeNote')
+  $('place').removeAttribute('aria-invalid')
+}
+function resetPlaceSearch() {
+  $('place').value = ''
+  invalidatePlaceSearch()
+}
+$('place').addEventListener('input', invalidatePlaceSearch)
+$('locationForm').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const query = $('place').value.trim()
+  const sequence = ++searchSequence
+  if (query.length < 2) {
+    placeMessage('Enter at least two characters.', 'किमान दोन अक्षरे लिहा.', { invalid: true })
+    return
+  }
+  placeMessage('Finding district matches…', 'जिल्हे शोधत आहोत…')
+  try {
+    const body = await request(
+      `/api/locations?${new URLSearchParams({ q: query })}`,
+    )
+    if (sequence !== searchSequence) return
+    const places = body.locations || []
+    if (places.length) {
+      placeMessage(
+        `${places.length} district matches. Exact village and ward coverage is not verified.`,
+        `${places.length} जिल्हा जुळण्या. अचूक गाव व प्रभाग व्याप्ती सत्यापित नाही.`,
+        { places },
+      )
+    } else {
+      placeMessage(
+        'No verified place match. Select a district above; this is not a complete village directory.',
+        'ठिकाणाची जुळणी नाही. वरील जिल्हा निवडा; ही सर्व गावांची निर्देशिका नाही.',
+      )
+    }
   } catch {
     if (sequence === searchSequence)
       placeMessage(
-        tx(
-          'Place search is unavailable. Use the district filter.',
-          'ठिकाण शोध उपलब्ध नाही. जिल्हा फिल्टर वापरा.',
-        ),
-        true,
+        'Place search is unavailable. Use the district filter.',
+        'ठिकाण शोध उपलब्ध नाही. जिल्हा फिल्टर वापरा.',
+        { invalid: true },
       )
   }
 })
 $('langBtn').addEventListener('click', () => {
   state.lang = state.lang === 'en' ? 'mr' : 'en'
   storage.set('mh-sachet-lang', state.lang)
-  clearPlaceResults()
+  renderPlaceSearch()
   $('notificationStatus').textContent = ''
   fillSelects()
   render()
