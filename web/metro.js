@@ -34,6 +34,9 @@ function render() {
   $('metroDemoBanner').hidden = !demo
   $('metroDemoLink').hidden = demo
   $('metroLiveLink').hidden = !demo
+  const bookmark = location.hash === '#station=' + selected ? location.hash : ''
+  $('metroDemoLink').hash = bookmark
+  $('metroLiveLink').hash = bookmark
   $('metroHome').href = demo ? '/?demo=1' : '/'
   $('metroDemoBanner').firstElementChild.textContent = tx('DEMO / sample data — not live government alerts. This fixture does not report a Metro incident.', 'DEMO / नमुना माहिती — या थेट शासकीय सूचना नाहीत. ही मेट्रोमधील घटनेची नोंद नाही.')
   $('metroTagline').textContent = tx('Public alerts, along my Metro ride.', 'माझ्या मेट्रो प्रवासातील जिल्ह्याच्या सार्वजनिक सूचना.')
