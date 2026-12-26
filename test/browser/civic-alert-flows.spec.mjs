@@ -102,6 +102,48 @@ test.describe('main alert flows', () => {
     await expect(page.getByRole('link', { name: /अधिकृत पोर्टल/ }).first()).toHaveAccessibleName(/नवीन टॅब/)
   })
 
+  test('language changes keep both district choices and the selected place without refetching', async ({ page }) => {
+    let requests = 0
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === '/api/locations') requests++
+    })
+    await page.locator('#place').fill('Navi Mumbai')
+    await page.locator('#locationForm button').click()
+    const results = page.locator('#placeResults')
+    await expect(results.locator('button')).toHaveCount(2)
+    await page.locator('#langBtn').click()
+    await expect(results).toContainText('रायगड')
+    await expect(results).toContainText('ठाणे')
+    await expect(page.locator('#district')).toHaveValue('')
+    await results.getByRole('button', { name: /ठाणे/ }).click()
+    await expect(page.locator('#placeStatus')).toContainText('जिल्हा स्तरावरील')
+    await page.locator('#langBtn').click()
+    await expect(page.locator('#district')).toHaveValue('thane')
+    await expect(page.locator('#placeStatus')).toContainText('exact village/ward coverage is not verified')
+    await expect(page.locator('#place')).toHaveAttribute('aria-describedby', 'placeNote placeStatus')
+    expect(requests).toBe(1)
+    await page.locator('#resetBtn').click()
+    await page.locator('#langBtn').click()
+    await expect(results).toBeEmpty()
+  })
+
+  test('language changes keep pending and failed place searches accessible', async ({ page }) => {
+    const route = await holdPlaceLookup(page)
+    await page.locator('#langBtn').click()
+    const input = page.locator('#place')
+    const status = page.locator('#placeStatus')
+    await expect(status).toContainText('जिल्हे शोधत')
+    await route.fulfill({ status: 503, json: { error: 'Synthetic outage' } })
+    await expect(status).toContainText('ठिकाण शोध उपलब्ध नाही')
+    await page.locator('#langBtn').click()
+    await expect(status).toContainText('Place search is unavailable')
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await input.fill('Pune')
+    await page.locator('#langBtn').click()
+    await expect(page.locator('#placeResults')).toBeEmpty()
+    await expect(input).not.toHaveAttribute('aria-invalid', 'true')
+  })
+
   test('place lookup survives situation and category changes before and after results arrive', async ({ page }) => {
     const route = await holdPlaceLookup(page)
     await page.locator('#kind').selectOption('water')
