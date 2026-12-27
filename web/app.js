@@ -185,6 +185,7 @@ const state = {
   offline: !navigator.onLine,
   loaded: false,
   busy: false,
+  demoMessage: null,
   seen: new Set(),
   primed: false,
   notify: false,
@@ -390,6 +391,7 @@ function renderStatus() {
   const demoBanner = $('demoBanner')
   if (demoBanner) demoBanner.hidden = !isDemo()
   $('demoControls').hidden = state.meta?.demoControls !== true
+  $('demoStatus').textContent = state.demoMessage ? tx(...state.demoMessage) : ''
   $('exitDemo').hidden = !queryDemo
   $('openDemo').hidden = isDemo()
   $('metroEntry').href = isDemo() ? '/metro?demo=1' : '/metro'
@@ -1093,8 +1095,12 @@ function restoreSnapshot() {
   }
 }
 let refreshTimer
-async function refresh() {
-  if (state.busy) return
+let activeRefresh
+function refresh() {
+  activeRefresh ??= loadBulletin().finally(() => { activeRefresh = null })
+  return activeRefresh
+}
+async function loadBulletin() {
   clearTimeout(refreshTimer)
   state.busy = true
   $('refreshBtn').disabled = true
@@ -1120,6 +1126,7 @@ async function refresh() {
       error: null,
       offline: !navigator.onLine,
     })
+    state.demoMessage = null
     notifyNew(state.alerts)
     if (state.meta) {
       const saved = JSON.stringify({ meta: state.meta, body })
@@ -1247,19 +1254,26 @@ async function runDemoControl(action) {
   if (state.meta?.demoControls !== true) return
   const controls = [$('demoAdvance'), $('demoReset')]
   controls.forEach(button => { button.disabled = true })
+  state.demoMessage = null
+  renderStatus()
   try {
     const result = await request(`/__demo/${action}`, { method: 'POST' })
-    $('demoStatus').textContent = tx(
-      `Demo step ${result.step} loaded.`,
-      `डेमो टप्पा ${result.step} दाखवला आहे.`,
-    )
+    // An in-flight read can still contain the previous demo step.
+    if (activeRefresh) await activeRefresh
     await refresh()
+    state.demoMessage = state.error
+      ? [
+          'Demo changed, but the bulletin did not update. Refresh to try again.',
+          'डेमो बदलला, पण सूचना फलक अद्ययावत झाला नाही. पुन्हा रिफ्रेश करा.',
+        ]
+      : [`Demo step ${result.step} loaded.`, `डेमो टप्पा ${result.step} दाखवला आहे.`]
   } catch {
-    $('demoStatus').textContent = tx(
+    state.demoMessage = [
       'Demo control failed. Restart the local demo server.',
       'डेमो नियंत्रण अयशस्वी. स्थानिक डेमो सर्व्हर पुन्हा सुरू करा.',
-    )
+    ]
   } finally {
+    renderStatus()
     controls.forEach(button => { button.disabled = false })
   }
 }
