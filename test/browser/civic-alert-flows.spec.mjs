@@ -231,3 +231,47 @@ test('an explicit district outside the previous region takes precedence', async 
   await expect(page.locator('#applied button')).toHaveCount(1)
   await expect(page.locator('#feed')).toContainText('Marunji water service notice')
 })
+
+test('place selection waits for a usable district filter and can be retried without searching again', async ({ page }) => {
+  const pending = Promise.withResolvers()
+  await page.route('**/api/meta', route => pending.resolve(route), { times: 1 })
+  await page.goto('/')
+  const meta = await pending.promise
+  let searches = 0
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/locations') searches++
+  })
+  await page.locator('#place').fill('Navi Mumbai')
+  await page.locator('#locationForm button').click()
+  const choice = page.locator('#placeResults').getByRole('button', { name: /Thane/ })
+  await choice.click()
+  await expect(page.locator('#district')).toHaveValue('')
+  await expect(page.locator('#placeStatus')).toContainText('District filter unavailable')
+  await page.locator('#langBtn').click()
+  await expect(page.locator('#placeStatus')).toContainText('जिल्हा फिल्टर उपलब्ध नाही')
+  await meta.continue()
+  await expect(page.locator('#district option[value="thane"]')).toBeAttached()
+  await page.locator('#placeResults').getByRole('button', { name: /ठाणे/ }).click()
+  await expect(page.locator('#district')).toHaveValue('thane')
+  await expect(page.locator('#placeStatus')).toContainText('जिल्हा स्तरावरील')
+  expect(searches).toBe(1)
+})
+
+test('a refresh losing the selected district also clears the place confirmation', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#district option[value="thane"]')).toBeAttached()
+  await page.locator('#place').fill('Navi Mumbai')
+  await page.locator('#locationForm button').click()
+  await page.locator('#placeResults').getByRole('button', { name: /Thane/ }).click()
+  await expect(page.locator('#district')).toHaveValue('thane')
+  await page.route('**/api/meta', async route => {
+    const response = await route.fetch()
+    const meta = await response.json()
+    meta.districts = meta.districts.filter(district => district.id !== 'thane')
+    await route.fulfill({ response, json: meta })
+  })
+  await page.locator('#refreshBtn').click()
+  await expect(page.locator('#district')).toHaveValue('')
+  await page.locator('#langBtn').click()
+  await expect(page.locator('#placeResults')).toBeEmpty()
+})
