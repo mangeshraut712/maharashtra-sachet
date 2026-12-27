@@ -178,3 +178,52 @@ test('alert explainer uses the offline fallback when Gemini is not configured', 
   await expect(page.locator('#langBlocks')).toContainText('112')
   await expect(page.locator('#explainStatus')).toHaveText('Explanation ready. The original alert is still the authority.')
 })
+
+test('a demo step refreshes the bulletin after an older snapshot finishes', async ({ page, request }) => {
+  await request.post('/__demo/reset')
+  await page.goto('/')
+  await expect(page.locator('#feed')).toContainText('Marunji water service notice')
+
+  const captured = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  await page.route('**/api/alerts?*', async route => {
+    const response = await route.fetch()
+    captured.resolve()
+    await release.promise
+    await route.fulfill({ response })
+  }, { times: 1 })
+
+  try {
+    await page.locator('#refreshBtn').click()
+    await captured.promise
+    const advanced = page.waitForResponse('**/__demo/advance')
+    await page.locator('#demoAdvance').click()
+    await advanced
+    release.resolve()
+    await expect(page.locator('#demoStatus')).toContainText('Demo step 1 loaded')
+    await expect(page.locator('#feed')).toContainText('Marunji water notice revised')
+  } finally {
+    release.resolve()
+    await request.post('/__demo/reset')
+  }
+})
+
+test('a failed bulletin read does not report the new demo step as loaded', async ({ page, request }) => {
+  await request.post('/__demo/reset')
+  await page.goto('/')
+  await expect(page.locator('#feed')).toContainText('Marunji water service notice')
+  await page.route('**/api/alerts?*', route => route.fulfill({ status: 503 }), { times: 1 })
+  try {
+    await page.locator('#demoAdvance').click()
+    await expect(page.locator('#demoStatus')).toContainText('Refresh to try again')
+    await page.locator('#langBtn').click()
+    await expect(page.locator('#demoStatus')).toContainText('पुन्हा रिफ्रेश करा')
+    await page.locator('#langBtn').click()
+    await expect(page.locator('#feed')).toContainText('Marunji water service notice')
+    await page.locator('#refreshBtn').click()
+    await expect(page.locator('#feed')).toContainText('Marunji water notice revised')
+    await expect(page.locator('#demoStatus')).toBeEmpty()
+  } finally {
+    await request.post('/__demo/reset')
+  }
+})
