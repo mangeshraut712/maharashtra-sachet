@@ -191,7 +191,7 @@ test('a demo step refreshes the bulletin after an older snapshot finishes', asyn
     captured.resolve()
     await release.promise
     await route.fulfill({ response })
-  }, { times: 1 })
+  })
 
   try {
     await page.locator('#refreshBtn').click()
