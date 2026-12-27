@@ -303,6 +303,8 @@ function fillSelects() {
       $(id).append(option)
     }
   }
+  if (placeView?.selectedDistrict && $('district').value !== placeView.selectedDistrict)
+    invalidatePlaceSearch()
 }
 function selectedAlerts() {
   return matchingAlerts(state.alerts, filters(), state.meta?.regions || [])
@@ -1138,8 +1140,8 @@ async function refresh() {
 let searchSequence = 0
 // Keep the current search in memory so changing language never resubmits a place.
 let placeView = null
-function placeMessage(en, mr, { invalid = false, places = [] } = {}) {
-  placeView = { en, mr, invalid, places }
+function placeMessage(en, mr, { invalid = false, places = [], selectedDistrict = '' } = {}) {
+  placeView = { en, mr, invalid, places, selectedDistrict }
   renderPlaceSearch()
 }
 function renderPlaceSearch() {
@@ -1158,11 +1160,20 @@ function renderPlaceSearch() {
       )
       button.type = 'button'
       button.addEventListener('click', () => {
-        $('district').value = place.districtId
+        // Location results can arrive before the district options on a cold start.
+        const district = $('district')
+        if (!place.districtId || !Array.from(district.options).some(option => option.value === place.districtId)) {
+          placeView.en = 'District filter unavailable when selected. Try the match again after refreshing.'
+          placeView.mr = 'निवडताना जिल्हा फिल्टर उपलब्ध नाही. रिफ्रेश केल्यानंतर पुन्हा निवडा.'
+          status.textContent = tx(placeView.en, placeView.mr)
+          return
+        }
+        district.value = place.districtId
         $('region').value = ''
         placeMessage(
           `${place.name}: district-level match; exact village/ward coverage is not verified.`,
           `${place.name}: जिल्हा स्तरावरील जुळणी; अचूक गाव/प्रभाग व्याप्ती सत्यापित नाही.`,
+          { selectedDistrict: place.districtId },
         )
         render()
       })
