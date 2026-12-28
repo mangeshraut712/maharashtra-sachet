@@ -81,3 +81,54 @@ test('switching between sample and live views keeps the chosen stop in the fragm
   await expect(selected).toHaveText('Ideal Colony')
   await expect(page.locator('#metroDemoBanner')).toBeHidden()
 })
+
+test('background refresh keeps focus on the same alert link without pulling it back', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/metro?demo=1')
+  const link = page.locator('#metroFeed a.call-button')
+  await expect(link).toBeVisible()
+  await link.focus()
+
+  const held = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  await page.route('**/api/meta?*', async route => {
+    held.resolve()
+    await release.promise
+    await route.continue()
+  })
+  try {
+    await page.clock.fastForward(60_000)
+    await held.promise
+    await expect(link).toBeFocused()
+    await page.locator('#metroLang').focus()
+  } finally {
+    release.resolve()
+  }
+  await expect(page.locator('#metroRefresh')).toBeEnabled()
+  await expect(page.locator('#metroLang')).toBeFocused()
+
+  await link.focus()
+  const updated = page.waitForResponse('**/api/alerts?*')
+  await page.clock.fastForward(60_000)
+  await updated
+  await expect(page.locator('#metroRefresh')).toBeEnabled()
+  await expect(link).toBeFocused()
+})
+
+test('a removed alert returns focus to the bulletin instead of another link', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/metro?demo=1')
+  await page.locator('#metroFeed a.call-button').focus()
+  await page.route('**/api/alerts?*', async route => {
+    const response = await route.fetch()
+    const body = await response.json()
+    for (const alert of body.alerts) alert.id += '-replacement'
+    await route.fulfill({ response, json: body })
+  })
+  const updated = page.waitForResponse('**/api/alerts?*')
+  await page.clock.fastForward(60_000)
+  await updated
+  await expect(page.locator('#metroRefresh')).toBeEnabled()
+  await expect(page.locator('#metroFeed a.call-button')).toBeVisible()
+  await expect(page.locator('#metroAlerts')).toBeFocused()
+})
