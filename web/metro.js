@@ -1,4 +1,4 @@
-import { alertContent, readAlertSnapshot, safeOfficialUrl, snapshotFresh, sourceStatus } from './ui-model.js'
+import { alertKey, alertContent, readAlertSnapshot, safeOfficialUrl, snapshotFresh, sourceStatus } from './ui-model.js'
 import { METRO_STATIONS, metroAlerts, metroExplainHref } from './modules/metro-model.mjs'
 
 const $ = id => document.getElementById(id)
@@ -63,6 +63,10 @@ function render() {
     : !snapshotFresh(snapshot?.generatedAt) ? tx('Last-known feed; freshness is not confirmed.', 'शेवटचा उपलब्ध फीड; ताजेपणाची खात्री नाही.')
     : `${tx('Feed status', 'फीडची स्थिती')}: ${snapshot?.status || 'unknown'}. ${tx('Check issuing authorities for complete information.', 'संपूर्ण माहितीसाठी मूळ संस्था तपासा.')}`
   const feed = $('metroFeed')
+  // Both the start and the end of a background refresh rebuild the cards.
+  // Capture focus at each render so a user can move elsewhere while waiting.
+  const active = document.activeElement
+  const focusedLink = feed.contains(active) ? active.dataset.bulletinLink : null
   feed.replaceChildren()
   const alerts = metroAlerts(snapshot?.alerts || [], selected)
   if (!alerts.length && !loading) feed.append(node('p', error
@@ -92,14 +96,21 @@ function render() {
       const url = safeOfficialUrl(alert.capUrl)
       if (url) {
         const source = node('a', tx('Read original source (opens in a new tab)', 'मूळ स्रोत वाचा (नवीन टॅबमध्ये)'))
+        source.dataset.bulletinLink = 'source:' + alertKey(alert)
         source.href = url; source.target = '_blank'; source.rel = 'noopener noreferrer'
         card.append(source)
       }
     }
     const explain = node('a', tx('Explain in plain words →', 'सोप्या भाषेत समजावून सांगा →'), 'call-button')
+    explain.dataset.bulletinLink = 'explain:' + alertKey(alert)
     explain.href = metroExplainHref(alert, { demo: sample })
     card.append(node('p', tx('Next: explain this alert, then switch to मराठी.', 'पुढे: सूचना समजावून घ्या आणि मराठी निवडा.'), 'small'), explain)
     feed.append(card)
+  }
+  if (focusedLink) {
+    const next = Array.from(feed.querySelectorAll('a')).find(link => link.dataset.bulletinLink === focusedLink)
+    const target = next || $('metroAlerts')
+    target.focus({ preventScroll: true })
   }
 }
 
