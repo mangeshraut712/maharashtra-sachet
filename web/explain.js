@@ -69,7 +69,17 @@ function render(payload) {
   selectLanguage(selectedLanguage)
 }
 
+// A sample click can start a second request even while Explain is disabled.
+let explanationVersion = 0
+$('alertText').addEventListener('input', () => {
+  explanationVersion++
+  $('explainResult').hidden = true
+  $('explainStatus').textContent = ''
+  $('explainButton').disabled = false
+})
+
 async function explain() {
+  const version = ++explanationVersion
   const alertText = $('alertText').value.trim()
   if (!alertText) { $('explainStatus').textContent = 'Paste an alert first.'; return }
   if (sampleMode || /\[(?:DEMO|SAMPLE)/i.test(alertText)) markSample()
@@ -80,10 +90,14 @@ async function explain() {
     let body
     try { body = await res.json() } catch { throw new Error(`HTTP ${res.status}`) }
     if (!res.ok || !body?.data) throw new Error(typeof body?.error === 'string' ? body.error : `HTTP ${res.status}`)
+    if (version !== explanationVersion) return
     render(body); $('explainStatus').textContent = 'Explanation ready. The original alert is still the authority.'
   } catch (error) {
+    if (version !== explanationVersion) return
     $('explainStatus').textContent = `Could not explain: ${error.message}. Read the original alert.`
-  } finally { $('explainButton').disabled = false }
+  } finally {
+    if (version === explanationVersion) $('explainButton').disabled = false
+  }
 }
 
 for (const b of document.querySelectorAll('[data-sample]')) b.addEventListener('click', () => { markSample(); $('alertText').value = SAMPLES[b.dataset.sample]; explain() })
