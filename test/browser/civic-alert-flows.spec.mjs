@@ -14,6 +14,8 @@ test.describe('main alert flows', () => {
     await page.goto('/')
     await expect(page.locator('#feed article').first()).toBeVisible()
     await page.locator('#demoReset').click()
+    // The initial feed can already show step zero while Reset is still refreshing.
+    await expect(page.locator('#demoStatus')).toContainText('Demo step 0 loaded')
     await expect(page.locator('#feed')).toContainText('Marunji water service notice')
     await expect(page.locator('#feed article')).toHaveCount(2)
   })
