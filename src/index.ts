@@ -104,7 +104,16 @@ export default {
       const asset = await env.ASSETS.fetch(request)
       const response = new Response(asset.body, asset)
       for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value)
-      if (new URL(request.url).protocol === 'https:') response.headers.set('strict-transport-security', 'max-age=31536000')
+      const url = new URL(request.url)
+      if (env.ENVIRONMENT === 'production' && path === '/' &&
+          url.origin === 'https://maharashtra-sachet.mangeshraut712.workers.dev' &&
+          !url.search && response.headers.get('content-type')?.startsWith('text/html')) {
+        const policy = SECURITY_HEADERS['content-security-policy']
+          .replace("script-src 'self'", "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js")
+          .replace("connect-src 'self'", "connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum")
+        response.headers.set('content-security-policy', policy)
+      }
+      if (url.protocol === 'https:') response.headers.set('strict-transport-security', 'max-age=31536000')
       return response
     } catch {
       console.error(JSON.stringify({ event: 'request_failed' }))
